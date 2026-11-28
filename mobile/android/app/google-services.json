@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "113137851808",
+    "project_id": "mybav-7d5fb",
+    "storage_bucket": "mybav-7d5fb.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:113137851808:android:4ee7fb1429e3df901558c5",
+        "android_client_info": {
+          "package_name": "com.mybav.mybav"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyC5td3nrsUr-z8XCWtG7Sl3_yI8yTdfuaI"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
