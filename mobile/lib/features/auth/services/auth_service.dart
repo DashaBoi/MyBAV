@@ -106,6 +106,73 @@ class AuthService {
     return _auth.signOut();
   }
 
+  Future<void> sendResetEmail(String email) async {
+    try {
+      await _auth.setLanguageCode('vi');
+
+      await _auth.sendPasswordResetEmail(
+        email: email.trim(),
+      );
+    } on AuthException catch (e) {
+      // Không xác nhận công khai email có tồn tại hay không.
+      if (e.code == 'user-not-found') return;
+
+      throw AuthServiceException(_resetErrorMessage(e.code));
+    }
+  }
+
+  Future<void> verifyResetCode(String code) async {
+    if (code.trim().isEmpty) {
+      throw const AuthServiceException(
+        'Liên kết không hợp lệ. Vui lòng yêu cầu liên kết mới.',
+      );
+    }
+
+    try {
+      await _auth.verifyPasswordResetCode(code);
+    } on AuthException catch (e) {
+      throw AuthServiceException(_resetErrorMessage(e.code));
+    }
+  }
+
+  Future<void> resetPassword({
+    required String code,
+    required String password,
+  }) async {
+    try {
+      await _auth.confirmPasswordReset(
+        code: code,
+        newPassword: password,
+      );
+    } on AuthException catch (e) {
+      throw AuthServiceException(_resetErrorMessage(e.code));
+    }
+  }
+
+  String _resetErrorMessage(String code) {
+    switch (code) {
+      case 'invalid-email':
+        return 'Email không hợp lệ.';
+
+      case 'expired-action-code':
+      case 'invalid-action-code':
+        return 'Liên kết không hợp lệ hoặc đã hết hạn. '
+            'Vui lòng yêu cầu liên kết mới.';
+
+      case 'weak-password':
+      case 'password-does-not-meet-requirements':
+        return 'Mật khẩu chưa đáp ứng yêu cầu bảo mật.';
+
+      case 'too-many-requests':
+        return 'Bạn gửi yêu cầu quá nhiều lần. Vui lòng thử lại sau.';
+
+      case 'network-request-failed':
+        return 'Không kết nối được dịch vụ. Kiểm tra mạng.';
+
+      default:
+        return 'Không thực hiện được yêu cầu. Vui lòng thử lại.';
+    }
+  }
   String _firebaseErrorMessage(String code) {
     switch (code) {
       case 'invalid-email':
@@ -142,3 +209,4 @@ class AuthServiceException implements Exception {
   @override
   String toString() => message;
 }
+

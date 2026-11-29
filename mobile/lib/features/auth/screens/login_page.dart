@@ -1,65 +1,93 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../app/app_theme.dart';
+import '../models/app_user.dart';
 import '../services/auth_service.dart';
+import '../widgets/auth_widgets.dart';
+import 'forgot_pasword_page.dart';
 
 class LoginPage extends StatefulWidget {
-  const LoginPage({super.key});
+  final String roleGroup;
+  final ValueChanged<AppUser> onAuthenticated;
+
+  const LoginPage({
+    super.key,
+    required this.roleGroup,
+    required this.onAuthenticated,
+  });
 
   @override
-  State<LoginPage> createState() => _TestLoginPageState();
+  State<LoginPage> createState() => _LoginPageState();
 }
 
-class _TestLoginPageState extends State<LoginPage> {
+class _LoginPageState extends State<LoginPage> {
   final _email = TextEditingController();
   final _password = TextEditingController();
-  final _authService = AuthService();
+  final _service = AuthService();
 
   bool _loading = false;
-  String _result = '';
+  bool _hidden = true;
+  String? _error;
+
+  void _clearError(String _) {
+    if (_error != null) {
+      setState(() => _error = null);
+    }
+  }
 
   Future<void> _login() async {
-    if (_email.text.trim().isEmpty || _password.text.isEmpty) {
-      setState(() {
-        _result = 'Vui lòng nhập email và mật khẩu.';
-      });
+    if (_loading) return;
+
+    final email = _email.text.trim();
+
+    if (email.isEmpty || _password.text.isEmpty) {
+      setState(() => _error = 'Vui lòng nhập email và mật khẩu.');
+      return;
+    }
+
+    if (!RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$').hasMatch(email)) {
+      setState(() => _error = 'Email không hợp lệ.');
       return;
     }
 
     FocusScope.of(context).unfocus();
-
     setState(() {
       _loading = true;
-      _result = '';
+      _error = null;
     });
 
     try {
-      final user = await _authService.signIn(
-        email: _email.text,
+      final profile = await _service.signIn(
+        email: email,
         password: _password.text,
       );
+
+      final matchesRole = widget.roleGroup == 'student'
+          ? profile.role == 'student'
+          : {'lecturer', 'admin'}.contains(profile.role);
+
+      if (!matchesRole) {
+        await _service.signOut();
+        throw const AuthServiceException(
+          'Tài khoản không thuộc vai trò đã chọn.',
+        );
+      }
 
       if (!mounted) return;
 
       _password.clear();
-
-      setState(() {
-        _result = 'Đăng nhập thành công — HTTP 200\n'
-            'Tên: ${user.fullName}\n'
-            'Email: ${user.email}\n'
-            'Vai trò: ${user.role}';
-      });
+      widget.onAuthenticated(profile);
     } on AuthServiceException catch (e) {
       if (!mounted) return;
 
       setState(() {
-        _result = e.message;
+        _error = e.message == 'Email hoặc mật khẩu không đúng.'
+            ? 'Sai email hoặc mật khẩu'
+            : e.message;
       });
     } catch (_) {
       if (!mounted) return;
-
-      setState(() {
-        _result = 'Có lỗi xảy ra. Vui lòng thử lại.';
-      });
+      setState(() => _error = 'Không đăng nhập được. Vui lòng thử lại.');
     } finally {
       if (mounted) {
         setState(() => _loading = false);
@@ -76,42 +104,121 @@ class _TestLoginPageState extends State<LoginPage> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Thử đăng nhập MyBAV'),
+    return AuthPage(
+      buttonLabel: 'Đăng nhập',
+      loading: _loading,
+      onPressed: _login,
+      bottom: TextButton(
+        onPressed: _loading
+            ? null
+            : () => Navigator.of(context).pop(),
+        style: TextButton.styleFrom(
+          foregroundColor: Colors.white,
+          padding: EdgeInsets.zero,
+          minimumSize: const Size(0, 32),
+        ),
+        child: Text(
+          'Quay lại',
+          style: AppTheme.text(
+            14,
+            weight: FontWeight.w600,
+          ).copyWith(
+            color: Colors.white,
+            decoration: TextDecoration.underline,
+            decorationColor: Colors.white,
+          ),
+        ),
       ),
-      body: ListView(
-        padding: const EdgeInsets.all(20),
-        children: [
-          TextField(
-            controller: _email,
-            enabled: !_loading,
-            keyboardType: TextInputType.emailAddress,
-            autocorrect: false,
-            decoration: const InputDecoration(
-              labelText: 'Email',
-            ),
+      children: [
+        const AuthLogo(),
+        const SizedBox(height: 10),
+        const AuthHeading(
+          title: 'Đăng nhập',
+          subtitle: 'Dùng email để đăng nhập',
+        ),
+        const SizedBox(height: 22),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 4),
+          child: Column(
+            children: [
+              AuthField(
+                label: 'Email',
+                hint: 'email@hvnh.edu.vn',
+                controller: _email,
+                keyboardType: TextInputType.emailAddress,
+                trailing: const AuthIcon('email'),
+                enabled: !_loading,
+                invalid: _error != null,
+                onChanged: _clearError,
+              ),
+              const SizedBox(height: 17),
+              AuthField(
+                label: 'Mật khẩu',
+                hint: 'Nhập mật khẩu',
+                controller: _password,
+                enabled: !_loading,
+                obscure: _hidden,
+                invalid: _error != null,
+                onChanged: _clearError,
+                trailing: IconButton(
+                  tooltip: _hidden ? 'Hiện mật khẩu' : 'Ẩn mật khẩu',
+                  onPressed: _loading
+                      ? null
+                      : () => setState(() => _hidden = !_hidden),
+                  icon: _hidden
+                      ? const AuthIcon('lock')
+                      : const Icon(
+                    Icons.visibility_outlined,
+                    size: 22,
+                    color: AppTheme.navy,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 8),
+              Align(
+                alignment: Alignment.centerRight,
+                child: TextButton(
+                  onPressed: _loading
+                      ? null
+                      : () {
+                    Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (_) => ForgotPasswordPage(
+                          initialEmail: _email.text.trim(),
+                        ),
+                      ),
+                    );
+                  },
+                  style: TextButton.styleFrom(
+                    padding: EdgeInsets.zero,
+                    minimumSize: const Size(0, 32),
+                  ),
+                  child: Text(
+                    'Quên mật khẩu?',
+                    style: AppTheme.text(
+                      13,
+                      color: AppTheme.yellow,
+                      weight: FontWeight.w600,
+                    ).copyWith(
+                      decoration: TextDecoration.underline,
+                      decorationColor: AppTheme.yellow,
+                    ),
+                  ),
+                ),
+              ),
+            ],
           ),
-          const SizedBox(height: 12),
-          TextField(
-            controller: _password,
-            enabled: !_loading,
-            obscureText: true,
-            decoration: const InputDecoration(
-              labelText: 'Mật khẩu',
-            ),
+        ),
+        if (_error != null) ...[
+          const SizedBox(height: 22),
+          AuthError(
+            message: _error!,
+            detail: _error == 'Sai email hoặc mật khẩu'
+                ? 'Vui lòng kiểm tra lại thông tin và thử lại.'
+                : null,
           ),
-          const SizedBox(height: 20),
-          ElevatedButton(
-            onPressed: _loading ? null : _login,
-            child: Text(
-              _loading ? 'Đang đăng nhập...' : 'Đăng nhập',
-            ),
-          ),
-          const SizedBox(height: 20),
-          SelectableText(_result),
         ],
-      ),
+      ],
     );
   }
 }
