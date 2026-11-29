@@ -1,4 +1,4 @@
-package com.mybav.be;
+package com.mybav.be.config;
 
 import java.io.IOException;
 

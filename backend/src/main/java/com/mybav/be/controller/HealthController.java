@@ -1,4 +1,4 @@
-package com.mybav.be;
+package com.mybav.be.controller;
 
 import java.util.Map;
 import org.springframework.web.bind.annotation.GetMapping;

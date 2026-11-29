@@ -1,4 +1,4 @@
-package com.mybav.be;
+package com.mybav.be.controller;
 
 import java.util.Map;
 import java.util.concurrent.ExecutionException;
