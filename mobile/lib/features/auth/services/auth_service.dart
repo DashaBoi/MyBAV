@@ -92,8 +92,8 @@ class AuthService {
       );
     } on http.ClientException {
       throw const AuthServiceException(
-        'Không kết nối được backend. '
-            'Kiểm tra backend đang chạy và địa chỉ kết nối.',
+        'Hiện tại hệ thống đang có lỗi. '
+            'Vui lòng đăng nhập vào thời gian khác.',
       );
     } on FormatException {
       throw const AuthServiceException(
