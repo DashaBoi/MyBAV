@@ -8,6 +8,8 @@ import 'features/auth/models/app_user.dart';
 import 'features/auth/screens/role_selection_page.dart';
 import 'features/auth/services/auth_service.dart';
 
+import 'features/home/screens/home_page.dart';
+
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
@@ -29,12 +31,6 @@ class _MyAppState extends State<MyApp> {
   final _navigator = GlobalKey<NavigatorState>();
   AppUser? _profile;
 
-
-  @override
-  void initState() {
-    super.initState();
-  }
-
   void _onAuthenticated(AppUser profile) {
     _navigator.currentState?.popUntil(
           (route) => route.isFirst,
@@ -52,11 +48,6 @@ class _MyAppState extends State<MyApp> {
   }
 
   @override
-  void dispose() {
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
     final profile = _profile;
 
@@ -69,32 +60,11 @@ class _MyAppState extends State<MyApp> {
           ? RoleSelectionPage(
         onAuthenticated: _onAuthenticated,
       )
-          : Scaffold(
-        appBar: AppBar(
-          title: const Text('MyBAV'),
-        ),
-        body: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'Xin chào, ${profile.fullName}',
-                style: AppTheme.text(20),
-              ),
-              const SizedBox(height: 12),
-              Text(
-                'Vai trò: ${profile.role}',
-                style: AppTheme.text(14),
-              ),
-              const SizedBox(height: 24),
-              ElevatedButton(
-                onPressed: _logout,
-                child: const Text('Đăng xuất'),
-              ),
-            ],
-          ),
-        ),
+          : HomePage(
+        key: ValueKey(profile.uid),
+        profile: profile,
+        onLogout: _logout,
+        useDemoData: true,
       ),
     );
   }
