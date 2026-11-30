@@ -68,9 +68,13 @@ class _CalendarPageState extends State<CalendarPage> with WidgetsBindingObserver
         return;
       }
       final previous = _selection;
-      final selection = !selectToday && previous != null && options.supports(previous)
-          ? previous : options.initialSelection();
+      final selection = !selectToday && previous != null
+          ? options.restoreSelection(previous) : options.initialSelection();
       setState(() { _options = options; _selection = selection; });
+      if (selection.isEmptyTerm) {
+        setState(() { _week = null; _loading = false; });
+        return;
+      }
       final week = await _api.getWeek(selection);
       if (!mounted || request != _request) return;
       setState(() { _week = week; _loading = false; });
@@ -86,6 +90,10 @@ class _CalendarPageState extends State<CalendarPage> with WidgetsBindingObserver
     if (!mounted) return;
     final request = ++_request;
     setState(() { _selection = selection; _week = null; _loading = true; _error = null; });
+    if (selection.isEmptyTerm) {
+      setState(() => _loading = false);
+      return;
+    }
     try {
       final week = await _api.getWeek(selection);
       if (!mounted || request != _request) return;
@@ -112,7 +120,7 @@ class _CalendarPageState extends State<CalendarPage> with WidgetsBindingObserver
   }
 
   void _moveWeek(int delta) {
-    if (_loading || _options == null || _selection == null) return;
+    if (_loading || _options == null || _selection == null || _selection!.isEmptyTerm) return;
     final selection = _selection!;
     final weeks = _options!.round(selection).weeks;
     final index = weeks.indexWhere((w) => dateKey(w.start) == selection.startDate);
@@ -125,10 +133,17 @@ class _CalendarPageState extends State<CalendarPage> with WidgetsBindingObserver
   Widget build(BuildContext context) {
     final options = _options;
     final selection = _selection;
-    final term = options != null && selection != null ? options.term(selection) : null;
-    final title = term == null
-        ? (widget.profile.role == 'lecturer' ? 'Lịch giảng dạy' : 'Lịch học')
-        : '${term.semesterLabel} ${term.year.replaceAll('-', '–')} · Đợt ${selection!.round}';
+    final term = options != null && selection != null && !selection.isEmptyTerm
+        ? options.term(selection) : null;
+    String title;
+    if (selection != null && selection.isEmptyTerm) {
+      final semesterLabel = selection.emptySemester == 3 ? 'Hè' : 'HK${selection.emptySemester}';
+      title = '$semesterLabel ${selection.emptyYear!.replaceAll('-', '–')}';
+    } else if (term != null && selection != null) {
+      title = '${term.semesterLabel} ${term.year.replaceAll('-', '–')} · Đợt ${selection.round}';
+    } else {
+      title = widget.profile.role == 'lecturer' ? 'Lịch giảng dạy' : 'Lịch học';
+    }
 
     return ColoredBox(color: AppTheme.navy,
       child: SafeArea(bottom: false,
@@ -165,6 +180,17 @@ class _CalendarPageState extends State<CalendarPage> with WidgetsBindingObserver
       ])));
     if (_options?.terms.isEmpty == true) return Center(child: Text('Bạn chưa có lớp học.',
       style: AppTheme.text(14, color: AppTheme.muted)));
+    if (_selection?.isEmptyTerm == true) return Column(children: [
+      Expanded(child: Center(child: Padding(padding: const EdgeInsets.all(24),
+        child: Text('Chưa có lịch học trong học kỳ này.', textAlign: TextAlign.center,
+          style: AppTheme.text(14, color: AppTheme.muted))))),
+      TextButton(onPressed: () => _reloadAll(selectToday: true),
+        child: Text('Hôm nay', style: AppTheme.text(12, color: AppTheme.navy, weight: FontWeight.w700))),
+      Transform.translate(
+        offset: const Offset(0, 8),
+        child: const CalendarLegend(),
+      ),
+    ]);
     final week = _week;
     final options = _options;
     final selection = _selection;
@@ -177,7 +203,6 @@ class _CalendarPageState extends State<CalendarPage> with WidgetsBindingObserver
         week: week, shifts: options.shifts,
         isLecturer: widget.profile.role == 'lecturer', onRefresh: _reloadAll,
       )),
-      const CalendarLegend(),
       SizedBox(height: 36, child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
         IconButton(tooltip: 'Tuần trước', padding: EdgeInsets.zero,
           onPressed: index > 0 ? () => _moveWeek(-1) : null,
@@ -190,6 +215,7 @@ class _CalendarPageState extends State<CalendarPage> with WidgetsBindingObserver
           onPressed: index < weeks.length - 1 ? () => _moveWeek(1) : null,
           icon: const Icon(Icons.chevron_right, color: AppTheme.navy)),
       ])),
+      const CalendarLegend(),
     ]);
   }
 }

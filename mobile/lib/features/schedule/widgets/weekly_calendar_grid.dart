@@ -20,10 +20,10 @@ class WeeklyCalendarGrid extends StatelessWidget {
       final cellWidth = math.max(44.0, (constraints.maxWidth - 74) / 6).toDouble();
       final gridWidth = 16 + 40 + 3 + days.length * cellWidth + (days.length - 1) * 3;
       final baseHeight = ((constraints.maxHeight - 48 - 25) / 4).clamp(104.0, 160.0).toDouble();
-      return RefreshIndicator(color: AppTheme.navy, onRefresh: onRefresh,
-        child: SingleChildScrollView(physics: const AlwaysScrollableScrollPhysics(),
-          child: SingleChildScrollView(scrollDirection: Axis.horizontal,
-            child: SizedBox(width: gridWidth,
+      // One horizontal scroll keeps the header aligned with the cells.
+      // Only the body scrolls vertically, so the weekday header stays pinned.
+      return SingleChildScrollView(scrollDirection: Axis.horizontal,
+            child: SizedBox(width: gridWidth, height: constraints.maxHeight,
               child: Column(children: [
                 Container(color: AppTheme.navy, padding: const EdgeInsets.fromLTRB(8, 4, 8, 8),
                   child: Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
@@ -50,16 +50,20 @@ class WeeklyCalendarGrid extends StatelessWidget {
                         ])),
                     ],
                   ])),
-                Padding(padding: const EdgeInsets.all(8), child: Column(children: [
+                Expanded(child: RefreshIndicator(
+                  color: AppTheme.navy, onRefresh: onRefresh,
+                  child: SingleChildScrollView(
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    child: Padding(padding: const EdgeInsets.all(8), child: Column(children: [
                   for (var index = 0; index < shifts.length; index++) ...[
                     if (index > 0) const SizedBox(height: 3),
                     _shiftRow(context, days, shifts[index], cellWidth, baseHeight, today),
                   ],
                 ])),
+                  ),
+                )),
               ]),
             ),
-          ),
-        ),
       );
     });
   }

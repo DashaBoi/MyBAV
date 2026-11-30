@@ -40,6 +40,9 @@ dependencies:
   http: ^1.6.0
   flutter_svg: ^2.5.1
   google_fonts: ^9.0.0
+  mobile_scanner: 7.5.0
+  qr_flutter: 4.1.0
+  share_plus: ^13.3.1
 dev_dependencies:
   flutter_test:
     sdk: flutter
@@ -70,6 +73,8 @@ flutter:
     - assets/auth/
     - assets/home/
     - assets/calendar/
+    - assets/icons/attendance/
+    - assets/icons/attendance_history/
 
 
 

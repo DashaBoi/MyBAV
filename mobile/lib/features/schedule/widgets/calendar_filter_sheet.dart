@@ -13,16 +13,25 @@ class CalendarFilterSheet extends StatefulWidget {
 
 class _CalendarFilterSheetState extends State<CalendarFilterSheet> {
   late CalendarSelection _selection;
-  CalendarTerm get _term => widget.options.term(_selection);
-  CalendarRound get _round => widget.options.round(_selection);
-  @override
-  void initState() { super.initState(); _selection = widget.selection; }
+  late String _year;
+  late int _semester;
+  CalendarTerm? get _term => _selection.isEmptyTerm ? null : widget.options.term(_selection);
+  CalendarRound? get _round => _selection.isEmptyTerm ? null : widget.options.round(_selection);
 
-  void _setTerm(CalendarTerm term) {
-    final round = term.rounds.first;
-    setState(() => _selection = CalendarSelection(
-      term.id, round.number, dateKey(round.weeks.first.start),
-    ));
+  @override
+  void initState() {
+    super.initState();
+    _selection = widget.selection;
+    _year = _selection.isEmptyTerm ? _selection.emptyYear! : _term!.year;
+    _semester = _selection.isEmptyTerm ? _selection.emptySemester! : _term!.semester;
+  }
+
+  void _chooseSemester(String year, int semester) {
+    setState(() {
+      _year = year;
+      _semester = semester;
+      _selection = widget.options.selectionForSemester(year, semester);
+    });
   }
 
   Widget _label(String value) => Padding(
@@ -33,11 +42,10 @@ class _CalendarFilterSheetState extends State<CalendarFilterSheet> {
 
   Widget _choice(String label, bool selected, VoidCallback onTap,
       {String? subtitle}) => Material(
-    color: selected ? AppTheme.yellow : Colors.white,
+    color: selected ? AppTheme.navy : Colors.white,
     shape: RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(12),
-      side: BorderSide(color: selected ? AppTheme.yellow :
-          subtitle == null ? AppTheme.navy : AppTheme.pale),
+      side: BorderSide(color: selected || subtitle == null ? AppTheme.navy : AppTheme.pale),
     ),
     child: InkWell(
       onTap: onTap, borderRadius: BorderRadius.circular(12),
@@ -49,10 +57,11 @@ class _CalendarFilterSheetState extends State<CalendarFilterSheet> {
           crossAxisAlignment: subtitle == null
               ? CrossAxisAlignment.center : CrossAxisAlignment.start,
           children: [
-            Text(label, style: AppTheme.text(13, color: AppTheme.navy,
+            Text(label, style: AppTheme.text(13,
+              color: selected ? Colors.white : AppTheme.navy,
               weight: FontWeight.w700, height: 1.3)),
-            if (subtitle != null) Text(subtitle,
-              style: AppTheme.text(10, color: AppTheme.muted, height: 1.3)),
+            if (subtitle != null) Text(subtitle, style: AppTheme.text(10,
+              color: selected ? Colors.white : AppTheme.muted, height: 1.3)),
           ],
         ),
       ),
@@ -62,7 +71,8 @@ class _CalendarFilterSheetState extends State<CalendarFilterSheet> {
   @override
   Widget build(BuildContext context) {
     final years = widget.options.terms.map((t) => t.year).toSet().toList()..sort();
-    final terms = widget.options.terms.where((t) => t.year == _term.year).toList();
+    final term = _term;
+    final round = _round;
     return FractionallySizedBox(
       heightFactor: .88,
       child: SafeArea(top: false,
@@ -85,17 +95,23 @@ class _CalendarFilterSheetState extends State<CalendarFilterSheet> {
               crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                 _label('Năm học'),
                 Container(padding: const EdgeInsets.symmetric(horizontal: 12),
-                  decoration: BoxDecoration(border: Border.all(color: AppTheme.navy),
-                    borderRadius: BorderRadius.circular(12)),
+                  decoration: BoxDecoration(color: AppTheme.navy,
+                    border: Border.all(color: AppTheme.navy), borderRadius: BorderRadius.circular(12)),
                   child: DropdownButtonHideUnderline(child: DropdownButton<String>(
-                    value: _term.year, isExpanded: true,
-                    dropdownColor: Colors.white,
+                    value: _year, isExpanded: true, dropdownColor: Colors.white,
+                    iconEnabledColor: Colors.white,
                     style: AppTheme.text(13, color: AppTheme.navy, weight: FontWeight.w700),
-                    items: [for (final year in years) DropdownMenuItem(
-                      value: year, child: Center(child: Text(year)))],
-                    onChanged: (year) {
-                      if (year != null) _setTerm(widget.options.terms.firstWhere((t) => t.year == year));
-                    },
+                    selectedItemBuilder: (_) => [for (final year in years)
+                      Center(child: Text(year, style: AppTheme.text(13,
+                        color: Colors.white, weight: FontWeight.w700)))],
+                    items: [for (final year in years) DropdownMenuItem(value: year,
+                      child: Container(alignment: Alignment.center,
+                        decoration: BoxDecoration(color: year == _year ? AppTheme.navy : Colors.white,
+                          borderRadius: BorderRadius.circular(8)),
+                        child: Text(year, style: AppTheme.text(13,
+                          color: year == _year ? Colors.white : AppTheme.navy,
+                          weight: FontWeight.w700))))],
+                    onChanged: (year) { if (year != null) _chooseSemester(year, _semester); },
                   )),
                 ),
                 const SizedBox(height: 12),
@@ -103,38 +119,45 @@ class _CalendarFilterSheetState extends State<CalendarFilterSheet> {
                   Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     _label('Học kỳ'),
                     Wrap(spacing: 8, runSpacing: 8, children: [
-                      for (final term in terms) SizedBox(width: 70,
-                        child: _choice(term.semesterLabel, term.id == _term.id,
-                          () => _setTerm(term))),
+                      for (final semester in [1, 2, 3]) SizedBox(width: 70,
+                        child: _choice(semester == 3 ? 'Hè' : 'HK$semester',
+                          semester == _semester, () => _chooseSemester(_year, semester))),
                     ]),
                   ])),
                   const SizedBox(width: 12),
                   Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     _label('Đợt'),
-                    Wrap(spacing: 8, runSpacing: 8, children: [
-                      for (final round in _term.rounds) SizedBox(width: 70,
-                        child: _choice('Đợt ${round.number}', round.number == _round.number, () {
-                          setState(() => _selection = CalendarSelection(
-                            _term.id, round.number, dateKey(round.weeks.first.start)));
-                        })),
-                    ]),
+                    if (term != null)
+                      Wrap(spacing: 8, runSpacing: 8, children: [
+                        for (final value in term.rounds) SizedBox(width: 70,
+                          child: _choice('Đợt ${value.number}', value.number == round?.number,
+                            () => setState(() => _selection = CalendarSelection(
+                              term.id, value.number, dateKey(value.weeks.first.start))))),
+                      ])
+                    else Text('Chưa có lịch.',
+                      style: AppTheme.text(12, color: AppTheme.muted)),
                   ])),
                 ]),
                 const SizedBox(height: 12),
                 _label('Tuần'),
-                for (var i = 0; i < _round.weeks.length; i += 2)
-                  Padding(padding: const EdgeInsets.only(bottom: 8),
-                    child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      for (var j = i; j < i + 2; j++) ...[
-                        if (j > i) const SizedBox(width: 8),
-                        Expanded(child: j >= _round.weeks.length ? const SizedBox() :
-                          _choice('Tuần ${_round.weeks[j].number}',
-                            dateKey(_round.weeks[j].start) == _selection.startDate,
-                            () => setState(() => _selection = CalendarSelection(
-                              _term.id, _round.number, dateKey(_round.weeks[j].start))),
-                            subtitle: '${shortDate(_round.weeks[j].start)} – ${shortDate(_round.weeks[j].end)}')),
-                      ],
-                    ])),
+                if (term == null || round == null)
+                  Padding(padding: const EdgeInsets.symmetric(vertical: 12),
+                    child: Text('Chưa có lịch học trong học kỳ này.',
+                      style: AppTheme.text(13, color: AppTheme.muted)))
+                else
+                  for (var i = 0; i < round.weeks.length; i += 2)
+                    Padding(padding: const EdgeInsets.only(bottom: 8),
+                      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        for (var j = i; j < i + 2; j++) ...[
+                          if (j > i) const SizedBox(width: 8),
+                          Expanded(child: j >= round.weeks.length ? const SizedBox() :
+                            _choice('Tuần ${round.weeks[j].number}',
+                              dateKey(round.weeks[j].start) == _selection.startDate,
+                              () => setState(() => _selection = CalendarSelection(
+                                term.id, round.number, dateKey(round.weeks[j].start))),
+                              subtitle: '${shortDate(round.weeks[j].start)} – ${shortDate(round.weeks[j].end)}')),
+                        ],
+                      ])),
               ],
             ))),
             const SizedBox(height: 12),

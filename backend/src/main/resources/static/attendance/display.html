@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; connect-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>MyBAV · Điểm danh</title>
+<link rel="stylesheet" href="display.css">
+<script defer src="qrcode.min.js"></script><script defer src="display.js"></script>
+</head>
+<body>
+<main>
+  <section class="qr-card" aria-label="Mã QR điểm danh">
+    <div id="qr"></div><p id="qr-label">Đang tải phiên điểm danh…</p>
+  </section>
+  <section class="information">
+    <h1>MyBAV · Điểm danh</h1>
+    <h2 id="course"></h2><h3 id="section"></h3><p id="lesson"></p>
+    <div id="code-block" hidden><p>Hoặc nhập mã số</p><div id="code"></div></div>
+    <p id="status" role="status">Đang kết nối…</p>
+    <p class="hint">Mở MyBAV → Điểm danh → Quét QR / Nhập mã</p>
+    <button id="retry" type="button" hidden>Tải lại phiên</button>
+  </section>
+</main>
+</body>
+</html>

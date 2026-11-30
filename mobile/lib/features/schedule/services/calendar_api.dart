@@ -11,6 +11,9 @@ class CalendarApi {
       CalendarOptions.fromJson(await _get('/api/calendar/options'));
 
   Future<CalendarWeek> getWeek(CalendarSelection selection) async {
+    if (selection.isEmptyTerm) {
+      throw ArgumentError('No available week for this semester');
+    }
     final result = CalendarWeek.fromJson(await _get('/api/calendar/week', {
       'startDate': selection.startDate,
       'termId': selection.termId,

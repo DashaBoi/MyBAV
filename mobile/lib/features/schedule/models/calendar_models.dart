@@ -83,9 +83,17 @@ class CalendarTerm {
 }
 
 class CalendarSelection {
-  const CalendarSelection(this.termId, this.round, this.startDate);
+  const CalendarSelection(this.termId, this.round, this.startDate)
+      : emptyYear = null, emptySemester = null;
+  // UI-only selection. Never sent to the week endpoint without actual data.
+  const CalendarSelection.empty(String year, int semester)
+      : termId = '', round = 0, startDate = '',
+        emptyYear = year, emptySemester = semester;
   final String termId, startDate;
   final int round;
+  final String? emptyYear;
+  final int? emptySemester;
+  bool get isEmptyTerm => emptyYear != null;
 }
 
 class CalendarOptions {
@@ -107,6 +115,9 @@ class CalendarOptions {
   CalendarRound round(CalendarSelection selection) =>
       term(selection).rounds.firstWhere((r) => r.number == selection.round);
   bool supports(CalendarSelection selection) {
+    if (selection.isEmptyTerm) {
+      return terms.any((t) => t.year == selection.emptyYear);
+    }
     for (final t in terms) {
       if (t.id != selection.termId) continue;
       for (final r in t.rounds) {
@@ -115,6 +126,21 @@ class CalendarOptions {
       }
     }
     return false;
+  }
+  CalendarSelection selectionForSemester(String year, int semester) {
+    for (final term in terms) {
+      if (term.year == year && term.semester == semester) {
+        final round = term.rounds.first;
+        return CalendarSelection(term.id, round.number, dateKey(round.weeks.first.start));
+      }
+    }
+    return CalendarSelection.empty(year, semester);
+  }
+  CalendarSelection restoreSelection(CalendarSelection previous) {
+    if (previous.isEmptyTerm && terms.any((t) => t.year == previous.emptyYear)) {
+      return selectionForSemester(previous.emptyYear!, previous.emptySemester!);
+    }
+    return supports(previous) ? previous : initialSelection();
   }
   CalendarSelection initialSelection() {
     final candidates = <({CalendarTerm term, CalendarRound round})>[

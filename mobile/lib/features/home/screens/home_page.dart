@@ -12,6 +12,7 @@ import 'package:mybav/features/home/widgets/home_notice_banner.dart';
 import 'package:mybav/features/home/widgets/today_schedule_card.dart';
 import 'package:mybav/features/home/services/schedule_api.dart';
 import 'package:mybav/features/schedule/screens/calendar_page.dart';
+import 'package:mybav/features/attendance/screens/attendance_page.dart';
 
 class HomePage extends StatefulWidget {
   const HomePage({
@@ -155,6 +156,14 @@ class _HomePageState extends State<HomePage>
         backgroundColor: const Color(0xFFF4F5FB),
         body: _selectedIndex == 1
             ? CalendarPage(profile: widget.profile)
+            : _selectedIndex == 2
+            ? AttendancePage(
+          role: widget.profile.role,
+          onDone: () {
+            setState(() => _selectedIndex = 0);
+            _loadSchedule();
+          },
+        )
             : Column(
           children: [
             // Giữ vùng thanh trạng thái cùng màu đầu trang.
@@ -211,6 +220,13 @@ class _HomePageState extends State<HomePage>
                   if (!_loggingOut) {
                     _showProfile();
                   }
+                },
+                onAttendance: _isAdmin
+                    ? null
+                    : () {
+                  FocusManager.instance.primaryFocus?.unfocus();
+
+                  setState(() => _selectedIndex = 2);
                 },
               ),
             ),

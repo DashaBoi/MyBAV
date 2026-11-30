@@ -4,19 +4,19 @@ import 'package:mybav/app/app_theme.dart';
 
 class MainBottomNavigation extends StatelessWidget {
   const MainBottomNavigation({super.key, required this.role, required this.onProfile,
-    this.selectedIndex = 0, this.onHome, this.onSchedule,
+    this.selectedIndex = 0, this.onHome, this.onSchedule, this.onAttendance,
     this.hasUnreadNotifications = false});
   final String role;
   final VoidCallback onProfile;
   final int selectedIndex;
-  final VoidCallback? onHome, onSchedule;
+  final VoidCallback? onHome, onSchedule, onAttendance;
   final bool hasUnreadNotifications;
   bool get _admin => role == 'admin';
   bool get _student => role == 'student';
 
   @override
   Widget build(BuildContext context) => SizedBox(height: 86, child: Stack(children: [
-    const Positioned(top: 22, left: 0, right: 0, bottom: 0, child: ColoredBox(color: Colors.white)),
+    const Positioned(top: 25, left: 0, right: 0, bottom: 0, child: ColoredBox(color: Colors.white)),
     Padding(padding: const EdgeInsets.symmetric(horizontal: 4), child: Row(
       crossAxisAlignment: CrossAxisAlignment.start, children: [
         _item('Trang chủ', selectedIndex == 0
@@ -28,12 +28,16 @@ class MainBottomNavigation extends StatelessWidget {
             : _admin ? 'assets/home/admin_calendar.svg' : 'assets/home/calendar.svg',
           _admin ? 22 : 24, selectedIndex == 1, onSchedule),
         Expanded(child: Column(children: [
-          Container(width: 60, height: 60, alignment: Alignment.center,
-            decoration: BoxDecoration(color: _student ? AppTheme.yellow : AppTheme.navy,
+          Material(color: Colors.transparent, shape: const CircleBorder(),
+            child: InkWell(onTap: onAttendance, customBorder: const CircleBorder(),
+              child: Container(width: 60, height: 60, alignment: Alignment.center,
+            decoration: BoxDecoration(color: selectedIndex == 2 ? AppTheme.yellow : AppTheme.navy,
               shape: BoxShape.circle, border: Border.all(color: Colors.white, width: 4)),
             child: SvgPicture.asset(_admin ? 'assets/home/clipboard.svg'
-              : _student ? 'assets/home/qr_student.svg' : 'assets/home/qr_lecturer.svg',
-              width: _admin ? 24 : 26, height: _admin ? 24 : 26)),
+              : selectedIndex == 2 ? 'assets/home/qr_student.svg' : 'assets/home/qr_lecturer.svg',
+              colorFilter: _admin ? ColorFilter.mode(
+                selectedIndex == 2 ? AppTheme.navy : AppTheme.yellow, BlendMode.srcIn) : null,
+              width: _admin ? 24 : 26, height: _admin ? 24 : 26)))),
           const SizedBox(height: 2),
           Text(_admin ? 'Yêu cầu' : 'Điểm danh', style: AppTheme.text(10,
             color: AppTheme.navy, weight: FontWeight.w600, height: 1.1)),
