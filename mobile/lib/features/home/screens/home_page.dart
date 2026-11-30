@@ -14,6 +14,9 @@ import 'package:mybav/features/home/services/schedule_api.dart';
 import 'package:mybav/features/schedule/screens/calendar_page.dart';
 import 'package:mybav/features/attendance/screens/attendance_page.dart';
 
+import 'package:mybav/features/notifications/screens/notifications_page.dart';
+import 'package:mybav/features/notifications/services/notification_store.dart';
+
 class HomePage extends StatefulWidget {
   const HomePage({
     super.key,
@@ -38,7 +41,13 @@ class _HomePageState extends State<HomePage>
   int _selectedIndex = 0;
   bool get _isAdmin => widget.profile.role == 'admin';
   bool get _isLecturer => widget.profile.role == 'lecturer';
+  late final NotificationStore _notifications;
 
+  void _onNotificationsChanged() {
+    if (mounted) {
+      setState(() {});
+    }
+  }
   String get _notice {
     if (_isAdmin) return '2 yêu cầu đang chờ xử lý';
 
@@ -164,6 +173,11 @@ class _HomePageState extends State<HomePage>
             _loadSchedule();
           },
         )
+            : _selectedIndex == 3
+            ? NotificationsPage(
+          profile: widget.profile,
+          store: _notifications,
+        )
             : Column(
           children: [
             // Giữ vùng thanh trạng thái cùng màu đầu trang.
@@ -225,9 +239,14 @@ class _HomePageState extends State<HomePage>
                     ? null
                     : () {
                   FocusManager.instance.primaryFocus?.unfocus();
-
                   setState(() => _selectedIndex = 2);
                 },
+                onNotifications: () {
+                  FocusManager.instance.primaryFocus?.unfocus();
+                  setState(() => _selectedIndex = 3);
+                  _notifications.refresh();
+                },
+                hasUnreadNotifications: _notifications.unreadCount > 0,
               ),
             ),
           ),
@@ -357,6 +376,8 @@ class _HomePageState extends State<HomePage>
   void initState() {
     super.initState();
 
+    _notifications = NotificationStore(widget.profile.uid);
+    _notifications.addListener(_onNotificationsChanged);
     WidgetsBinding.instance.addObserver(this);
 
     _lastDaySeen = _vietnamDay();
@@ -393,6 +414,10 @@ class _HomePageState extends State<HomePage>
   void dispose() {
     _dayTimer?.cancel();
     WidgetsBinding.instance.removeObserver(this);
+
+    _notifications.removeListener(_onNotificationsChanged);
+    _notifications.dispose();
+
     super.dispose();
   }
 

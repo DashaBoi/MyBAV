@@ -4,19 +4,19 @@ import 'package:mybav/app/app_theme.dart';
 
 class MainBottomNavigation extends StatelessWidget {
   const MainBottomNavigation({super.key, required this.role, required this.onProfile,
-    this.selectedIndex = 0, this.onHome, this.onSchedule, this.onAttendance,
+    this.selectedIndex = 0, this.onHome, this.onSchedule, this.onAttendance, this.onNotifications,
     this.hasUnreadNotifications = false});
   final String role;
   final VoidCallback onProfile;
   final int selectedIndex;
-  final VoidCallback? onHome, onSchedule, onAttendance;
+  final VoidCallback? onHome, onSchedule, onAttendance, onNotifications;
   final bool hasUnreadNotifications;
   bool get _admin => role == 'admin';
   bool get _student => role == 'student';
 
   @override
   Widget build(BuildContext context) => SizedBox(height: 86, child: Stack(children: [
-    const Positioned(top: 25, left: 0, right: 0, bottom: 0, child: ColoredBox(color: Colors.white)),
+    const Positioned(top: 22, left: 0, right: 0, bottom: 0, child: ColoredBox(color: Colors.white)),
     Padding(padding: const EdgeInsets.symmetric(horizontal: 4), child: Row(
       crossAxisAlignment: CrossAxisAlignment.start, children: [
         _item('Trang chủ', selectedIndex == 0
@@ -42,8 +42,9 @@ class MainBottomNavigation extends StatelessWidget {
           Text(_admin ? 'Yêu cầu' : 'Điểm danh', style: AppTheme.text(10,
             color: AppTheme.navy, weight: FontWeight.w600, height: 1.1)),
         ])),
-        _item('Thông báo', _admin ? 'assets/home/admin_bell.svg' : 'assets/home/bell.svg',
-          24, false, null, badge: hasUnreadNotifications),
+        _item('Thông báo', selectedIndex == 3 ? 'assets/icons/notifications/bell_active.svg'
+          : _admin ? 'assets/home/admin_bell.svg' : 'assets/home/bell.svg',
+          24, selectedIndex == 3, onNotifications, badge: hasUnreadNotifications),
         _item('Tôi', _admin ? 'assets/home/admin_user.svg' : 'assets/home/user.svg',
           _admin ? 22 : 24, false, onProfile),
       ])),

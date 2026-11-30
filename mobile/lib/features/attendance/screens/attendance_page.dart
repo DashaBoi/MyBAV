@@ -23,7 +23,7 @@ class _AttendancePageState extends State<AttendancePage> with WidgetsBindingObse
   AttendanceLesson? _selected;
   AttendanceResult? _result;
   String? _loadError, _submitError;
-  bool _loading = true, _busy = false;
+  bool _loading = true, _busy = false, _choosingLesson = false;
   bool _foreground = true;
   int _cameraGeneration = 0;
   Timer? _timer;
@@ -36,7 +36,7 @@ class _AttendancePageState extends State<AttendancePage> with WidgetsBindingObse
     WidgetsBinding.instance.addObserver(this);
     _load();
     _timer = Timer.periodic(const Duration(minutes: 1), (_) {
-      if (_foreground && !_busy && _result == null) _load(silent: true);
+      if (_foreground && !_busy && !_choosingLesson && _result == null) _load(silent: true);
     });
   }
   @override
@@ -51,6 +51,7 @@ class _AttendancePageState extends State<AttendancePage> with WidgetsBindingObse
     _timer?.cancel(); _code.dispose(); super.dispose();
   }
   Future<void> _load({bool silent = false}) async {
+    if (_choosingLesson) return;
     if (!{'student','lecturer'}.contains(widget.role)) {
       setState(() { _loading = false; _loadError = 'Chức năng dành cho sinh viên và giảng viên.'; });
       return;
@@ -88,7 +89,7 @@ class _AttendancePageState extends State<AttendancePage> with WidgetsBindingObse
     }
   }
   void _scan(BarcodeCapture capture) {
-    if (_busy || _result != null || _submitError != null) return;
+    if (_choosingLesson || _busy || _result != null || _submitError != null) return;
     final raw = capture.barcodes.map((b) => b.rawValue).whereType<String>().firstOrNull;
     if (raw == null) return;
     final uri = Uri.tryParse(raw);
@@ -105,7 +106,7 @@ class _AttendancePageState extends State<AttendancePage> with WidgetsBindingObse
     _submit(id, 'qr', token);
   }
   void _manual() {
-    if (_selected == null) return;
+    if (_choosingLesson || _busy || _selected == null) return;
     if (!RegExp(r'^\d{6}$').hasMatch(_code.text.trim())) {
       setState(() => _submitError = 'Vui lòng nhập đủ 6 số.'); return;
     }
@@ -132,7 +133,7 @@ class _AttendancePageState extends State<AttendancePage> with WidgetsBindingObse
         style: AppTheme.text(14, color: _student ? Colors.white : AppTheme.navy)),
       TextButton(onPressed: _load, child: const Text('Thử lại', style: TextStyle(color: AppTheme.yellow))),
     ])));
-  Widget _card(AttendanceLesson l) => Container(
+  Widget _card(AttendanceLesson l, {bool selectable = false}) => Container(
     padding: const EdgeInsets.all(12),
     decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(12)),
     child: Row(children: [
@@ -145,7 +146,82 @@ class _AttendancePageState extends State<AttendancePage> with WidgetsBindingObse
         Text(l.title, style: AppTheme.text(13, color: AppTheme.navy, weight: FontWeight.w700)),
         Text('${l.subtitle}\n${l.lecturerName}', style: AppTheme.text(11, color: AppTheme.muted)),
       ])),
+      if (selectable) ...[
+        const SizedBox(width: 6),
+        const Icon(Icons.expand_more, color: AppTheme.navy, size: 22),
+      ],
     ]));
+  Future<void> _chooseLesson() async {
+    if (_busy || _choosingLesson || _lessons.isEmpty) return;
+    FocusManager.instance.primaryFocus?.unfocus();
+    ++_loadNumber;
+    final choices = List<AttendanceLesson>.of(_lessons);
+    setState(() => _choosingLesson = true);
+    try {
+      final chosen = await showModalBottomSheet<AttendanceLesson>(
+        context: context, isScrollControlled: true, backgroundColor: Colors.white,
+        barrierColor: AppTheme.navy.withValues(alpha: .6),
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
+        builder: (sheetContext) => FractionallySizedBox(heightFactor: .66,
+          child: SafeArea(top: false, child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              Center(child: Container(width: 40, height: 4,
+                decoration: BoxDecoration(color: AppTheme.pale, borderRadius: BorderRadius.circular(2)))),
+              const SizedBox(height: 12),
+              Row(children: [
+                Expanded(child: Text('Chọn buổi học',
+                  style: AppTheme.text(18, color: AppTheme.navy, weight: FontWeight.w700))),
+                IconButton(onPressed: () => Navigator.pop(sheetContext),
+                  icon: const Icon(Icons.close, color: AppTheme.navy)),
+              ]),
+              const SizedBox(height: 8),
+              Expanded(child: ListView.separated(
+                itemCount: choices.length,
+                separatorBuilder: (_, index) => const SizedBox(height: 10),
+                itemBuilder: (_, index) {
+                  final lesson = choices[index];
+                  final selected = lesson.id == _selected?.id;
+                  return Material(
+                    color: selected ? const Color(0xFFFFF1D6) : const Color(0xFFF4F5FB),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12),
+                      side: BorderSide(color: selected ? AppTheme.yellow : Colors.transparent)),
+                    child: InkWell(
+                      onTap: lesson.cancelled ? null : () => Navigator.pop(sheetContext, lesson),
+                      borderRadius: BorderRadius.circular(12),
+                      child: Padding(padding: const EdgeInsets.all(12), child: Row(children: [
+                        Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                          Text(lesson.title, style: AppTheme.text(13, color: AppTheme.navy, weight: FontWeight.w700)),
+                          const SizedBox(height: 4),
+                          Text(lesson.subtitle, style: AppTheme.text(11, color: AppTheme.muted)),
+                          Text(lesson.lecturerName, style: AppTheme.text(11, color: AppTheme.muted)),
+                          if (lesson.cancelled) Text('Buổi học đã hủy', style: AppTheme.text(11, color: AppTheme.error)),
+                        ])),
+                        const SizedBox(width: 8),
+                        Icon(selected ? Icons.check_circle : Icons.radio_button_unchecked,
+                          color: lesson.cancelled ? AppTheme.hint : AppTheme.navy, size: 22),
+                      ])),
+                    ),
+                  );
+                },
+              )),
+            ]),
+          )),
+        ),
+      );
+      if (!mounted) return;
+      if (chosen != null && chosen.id != _selected?.id) {
+        setState(() {
+          _selected = chosen;
+          _code.clear();
+          _submitError = null;
+        });
+      }
+    } finally {
+      if (mounted) setState(() { _choosingLesson = false; _cameraGeneration++; });
+    }
+  }
   Widget _studentForm() => SingleChildScrollView(
     padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
     child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -155,26 +231,17 @@ class _AttendancePageState extends State<AttendancePage> with WidgetsBindingObse
         Text('Hôm nay bạn không có lịch học.', textAlign: TextAlign.center, style: AppTheme.text(14)),
         TextButton(onPressed: _load, child: const Text('Tải lại', style: TextStyle(color: AppTheme.yellow))),
       ] else ...[
-        if (_lessons.length > 1) Padding(padding: const EdgeInsets.only(bottom: 8), child:
-          DropdownButtonFormField<String>(
-            initialValue: _selected?.id, isExpanded: true,
-            dropdownColor: Colors.white,
-            decoration: const InputDecoration(filled: true, fillColor: Colors.white,
-              border: OutlineInputBorder(), contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 8)),
-            style: AppTheme.text(12, color: AppTheme.navy),
-            items: _lessons.map((l) => DropdownMenuItem(value: l.id,
-              child: Text('Ca ${l.shift} · ${l.courseName}', maxLines: 1, overflow: TextOverflow.ellipsis))).toList(),
-            onChanged: _busy ? null : (id) => setState(() {
-              _selected = _lessons.firstWhere((l) => l.id == id);
-              _code.clear(); _submitError = null;
-            }),
-          )),
-        if (_selected != null) _card(_selected!),
+        if (_selected != null)
+          Semantics(button: true, label: 'Chọn buổi học để điểm danh',
+            child: Material(color: Colors.white, borderRadius: BorderRadius.circular(12),
+              child: InkWell(onTap: _busy || _choosingLesson ? null : _chooseLesson,
+                borderRadius: BorderRadius.circular(12),
+                child: _card(_selected!, selectable: true)))),
         const SizedBox(height: 12),
         Center(child: SizedBox(width: 196, height: 196, child: ClipRRect(
           borderRadius: BorderRadius.circular(16),
           child: Stack(fit: StackFit.expand, children: [
-            if (!_busy && _submitError == null && _foreground)
+            if (!_choosingLesson && !_busy && _submitError == null && _foreground)
               MobileScanner(key: ValueKey(_cameraGeneration), onDetect: _scan,
                 errorBuilder: (_, error) => ColoredBox(color: const Color(0xFF1B2080),
                   child: Center(child: Padding(padding: const EdgeInsets.all(12),
@@ -255,8 +322,10 @@ class _AttendancePageState extends State<AttendancePage> with WidgetsBindingObse
   ]);
   Widget _button(String label, VoidCallback? tap) => FilledButton(onPressed: tap,
     style: FilledButton.styleFrom(backgroundColor: AppTheme.yellow, foregroundColor: AppTheme.navy,
+      padding: const EdgeInsets.symmetric(horizontal: 8),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
-    child: Text(label, style: AppTheme.text(14, color: AppTheme.navy, weight: FontWeight.w700)));
+    child: FittedBox(fit: BoxFit.scaleDown, child: Text(label, maxLines: 1, softWrap: false,
+      style: AppTheme.text(14, color: AppTheme.navy, weight: FontWeight.w700))));
 }
 
 class _ScannerFrame extends CustomPainter {

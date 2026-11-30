@@ -71,6 +71,8 @@ class _CalendarFilterSheetState extends State<CalendarFilterSheet> {
   @override
   Widget build(BuildContext context) {
     final years = widget.options.terms.map((t) => t.year).toSet().toList()..sort();
+    // Always show all semester choices for students AND lecturers, even without timetable data.
+    const semesters = [1, 2, 3];
     final term = _term;
     final round = _round;
     return FractionallySizedBox(
@@ -119,7 +121,7 @@ class _CalendarFilterSheetState extends State<CalendarFilterSheet> {
                   Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     _label('Học kỳ'),
                     Wrap(spacing: 8, runSpacing: 8, children: [
-                      for (final semester in [1, 2, 3]) SizedBox(width: 70,
+                      for (final semester in semesters) SizedBox(width: 70,
                         child: _choice(semester == 3 ? 'Hè' : 'HK$semester',
                           semester == _semester, () => _chooseSemester(_year, semester))),
                     ]),
