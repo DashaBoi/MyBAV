@@ -8,6 +8,7 @@ import '../services/profile_api.dart';
 import '../profile_ui.dart';
 import '../../results/screens/study_results_page.dart';
 import '../../progress/screens/curriculum_progress_page.dart';
+import '../../lecturers/screens/lecturers_page.dart';
 import 'change_password_form.dart';
 import 'profile_policy_view.dart';
 
@@ -18,6 +19,7 @@ enum _ProfileView {
   policy,
   results,
   progress,
+  lecturers,
 }
 
 class ProfilePage extends StatefulWidget {
@@ -31,6 +33,7 @@ class ProfilePage extends StatefulWidget {
 
 class _ProfilePageState extends State<ProfilePage> {
   _ProfileView _view = _ProfileView.overview;
+  VoidCallback? _lecturerBack;
   AccountProfile? _detail;
   AccountSettings _settings = const AccountSettings();
   bool _loading = true, _failed = false, _saving = false, _childBusy = false, _loggingOut = false;
@@ -151,7 +154,7 @@ class _ProfilePageState extends State<ProfilePage> {
             if (_student) ...[
               _row('results', tr('Kết quả học tập', 'Academic results'), iconSize: 20, onTap: () => _go(_ProfileView.results),),
               _row('registration', tr('Đăng ký học phần', 'Course registration'), iconSize: 20, onTap: () => _feature(tr('Đăng ký học phần', 'Course registration'), widget.onRegistration)),
-              _row('lecturers', tr('Đội ngũ giảng viên', 'Lecturers'), iconSize: 20, onTap: () => _feature(tr('Đội ngũ giảng viên', 'Lecturers'), widget.onLecturers)),
+              _row('lecturers', tr('Đội ngũ giảng viên', 'Lecturers'), iconSize: 20, onTap: () => _go(_ProfileView.lecturers)),
               _row('swap', tr('Sàn đổi lớp', 'Class exchange'), iconSize: 20, onTap: () => _feature(tr('Sàn đổi lớp', 'Class exchange'), widget.onSwap)),
             ],
             _row('settings', tr('Cài đặt', 'Settings'), iconSize: 20, last: true, onTap: () => _go(_ProfileView.settings)),
@@ -268,7 +271,20 @@ class _ProfilePageState extends State<ProfilePage> {
 
   @override Widget build(BuildContext context) => PopScope(
     canPop: _view == _ProfileView.overview && !_busy,
-    onPopInvokedWithResult: (didPop, result) { if (!didPop && !_busy) _go(_view == _ProfileView.password || _view == _ProfileView.policy ? _ProfileView.settings : _ProfileView.overview); },
+      onPopInvokedWithResult: (didPop, result) {
+        if (didPop || _busy) return;
+        if (_view == _ProfileView.lecturers &&
+            _lecturerBack != null) {
+          _lecturerBack!();
+          return;
+        }
+        _go(
+          _view == _ProfileView.password ||
+              _view == _ProfileView.policy
+              ? _ProfileView.settings
+              : _ProfileView.overview,
+        );
+      },
     child: ColoredBox(color: AppTheme.navy, child: SafeArea(bottom: false,
       child: ColoredBox(color: profileBackground, child: switch (_view) {
         _ProfileView.overview => _overview(),
@@ -276,6 +292,7 @@ class _ProfilePageState extends State<ProfilePage> {
         _ProfileView.password => ChangePasswordForm(ownerUid: widget.profile.uid, language: _settings.language, onBack: () => _go(_ProfileView.settings), onBusy: (busy) { if (mounted) setState(() => _childBusy = busy); }),
         _ProfileView.policy => ProfilePolicyView(language: _settings.language, version: _version, onBack: () => _go(_ProfileView.settings)),
         _ProfileView.results => StudyResultsPage(ownerUid: widget.profile.uid, language: _settings.language, onBack: () {_go(_ProfileView.overview);_load();},),
+        _ProfileView.lecturers => LecturersPage(ownerUid: widget.profile.uid, language: _settings.language, onBack: () => _go(_ProfileView.overview), onBackHandlerChanged: (handler) {_lecturerBack = handler;},),
         _ProfileView.progress => CurriculumProgressPage(ownerUid: widget.profile.uid, language: _settings.language, onBack: () {_go(_ProfileView.overview);_load();},),
       }),
     )));
