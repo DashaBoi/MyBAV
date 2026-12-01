@@ -6,10 +6,17 @@ import '../../auth/models/app_user.dart';
 import '../models/profile_models.dart';
 import '../services/profile_api.dart';
 import '../profile_ui.dart';
+import '../../results/screens/study_results_page.dart';
 import 'change_password_form.dart';
 import 'profile_policy_view.dart';
 
-enum _ProfileView { overview, settings, password, policy }
+enum _ProfileView {
+  overview,
+  settings,
+  password,
+  policy,
+  results,
+}
 
 class ProfilePage extends StatefulWidget {
   final AppUser profile;
@@ -140,7 +147,7 @@ class _ProfilePageState extends State<ProfilePage> {
           ],
           ClipRRect(borderRadius: BorderRadius.circular(14), child: Column(children: [
             if (_student) ...[
-              _row('results', tr('Kết quả học tập', 'Academic results'), iconSize: 20, onTap: () => _feature(tr('Kết quả học tập', 'Academic results'), widget.onResults)),
+              _row('results', tr('Kết quả học tập', 'Academic results'), iconSize: 20, onTap: () => _go(_ProfileView.results),),
               _row('registration', tr('Đăng ký học phần', 'Course registration'), iconSize: 20, onTap: () => _feature(tr('Đăng ký học phần', 'Course registration'), widget.onRegistration)),
               _row('lecturers', tr('Đội ngũ giảng viên', 'Lecturers'), iconSize: 20, onTap: () => _feature(tr('Đội ngũ giảng viên', 'Lecturers'), widget.onLecturers)),
               _row('swap', tr('Sàn đổi lớp', 'Class exchange'), iconSize: 20, onTap: () => _feature(tr('Sàn đổi lớp', 'Class exchange'), widget.onSwap)),
@@ -198,7 +205,7 @@ class _ProfilePageState extends State<ProfilePage> {
             const SizedBox(height: 12),
             for (final code in ['vi', 'en']) Padding(padding: const EdgeInsets.only(bottom: 12), child: Material(
               color: Colors.white, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12),
-                side: BorderSide(color: chosen == code ? AppTheme.yellow : const Color(0xFFDCDCE2), width: chosen == code ? 2 : 1)),
+                side: BorderSide(color: chosen == code ? AppTheme.navy : const Color(0xFFDCDCE2), width: chosen == code ? 2 : 1)),
               child: InkWell(borderRadius: BorderRadius.circular(12), onTap: () => update(() => chosen = code),
                 child: Padding(padding: const EdgeInsets.all(14), child: Row(children: [
                   Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -207,7 +214,7 @@ class _ProfilePageState extends State<ProfilePage> {
                   ])),
                   Container(width: 22, height: 22, padding: const EdgeInsets.all(4), decoration: BoxDecoration(shape: BoxShape.circle,
                     border: Border.all(color: chosen == code ? AppTheme.navy : const Color(0xFFDCDCE2), width: 2)),
-                    child: chosen == code ? const DecoratedBox(decoration: BoxDecoration(color: AppTheme.yellow, shape: BoxShape.circle)) : null),
+                    child: chosen == code ? const DecoratedBox(decoration: BoxDecoration(color: AppTheme.navy, shape: BoxShape.circle)) : null),
                 ]))))),
             profileAction(tr('Áp dụng', 'Apply'), () => Navigator.pop(ctx, chosen)),
           ])))));
@@ -264,6 +271,7 @@ class _ProfilePageState extends State<ProfilePage> {
       child: ColoredBox(color: profileBackground, child: switch (_view) {
         _ProfileView.overview => _overview(),
         _ProfileView.settings => _settingsView(),
+        _ProfileView.results => StudyResultsPage(ownerUid: widget.profile.uid, language: _settings.language, onBack: () {_go(_ProfileView.overview);_load();},),
         _ProfileView.password => ChangePasswordForm(ownerUid: widget.profile.uid, language: _settings.language,
           onBack: () => _go(_ProfileView.settings), onBusy: (busy) { if (mounted) setState(() => _childBusy = busy); }),
         _ProfileView.policy => ProfilePolicyView(language: _settings.language, version: _version, onBack: () => _go(_ProfileView.settings)),

@@ -102,16 +102,12 @@ class _ChangePasswordFormState extends State<ChangePasswordForm> {
     Expanded(child: SingleChildScrollView(keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
       padding: EdgeInsets.fromLTRB(16, 12, 16, 24 + MediaQuery.viewInsetsOf(context).bottom),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Text(tr('Nhập mật khẩu hiện tại và mật khẩu mới của bạn.', 'Enter your current and new passwords.'),
-          style: AppTheme.text(13, color: AppTheme.muted)),
         const SizedBox(height: 12),
         profileCard([Padding(padding: const EdgeInsets.all(16), child: Form(key: _form,
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             _field(tr('Mật khẩu hiện tại', 'Current password'), tr('Nhập mật khẩu hiện tại', 'Enter current password'), _current, 0,
               error: _currentError, validator: (v) => v == null || v.isEmpty ? tr('Vui lòng nhập mật khẩu hiện tại.', 'Enter your current password.') : null),
-            Align(alignment: Alignment.centerRight, child: TextButton(onPressed: _busy ? null : _forgot,
-              child: Text(tr('Quên mật khẩu hiện tại?', 'Forgot your current password?'),
-                style: AppTheme.text(12, color: AppTheme.navy, weight: FontWeight.w700).copyWith(decoration: TextDecoration.underline)))),
+            const SizedBox(height: 12),
             _field(tr('Mật khẩu mới', 'New password'), tr('Nhập mật khẩu mới', 'Enter new password'), _next, 1,
               error: _nextError, helper: tr('Tối thiểu 8 ký tự, gồm cả chữ và số.', 'At least 8 characters, including letters and numbers.'),
               validator: (v) {
@@ -126,6 +122,10 @@ class _ChangePasswordFormState extends State<ChangePasswordForm> {
           ])))]),
         const SizedBox(height: 12),
         profileAction(_busy ? tr('Đang xử lý…', 'Please wait…') : tr('Lưu mật khẩu mới', 'Save new password'), _busy ? null : _save),
+        const SizedBox(height: 4),
+        Align(alignment: Alignment.centerRight, child: TextButton(onPressed: _busy ? null : _forgot,
+          child: Text(tr('Quên mật khẩu hiện tại?', 'Forgot your current password?'),
+            style: AppTheme.text(12, color: AppTheme.navy, weight: FontWeight.w700).copyWith(decoration: TextDecoration.underline)))),
       ]))),
   ]);
 }

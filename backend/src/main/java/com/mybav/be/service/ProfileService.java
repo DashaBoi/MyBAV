@@ -20,7 +20,8 @@ import java.util.concurrent.TimeoutException;
 @Service
 public class ProfileService {
     private final Firestore db;
-    public ProfileService(FirebaseApp app) { db = FirestoreClient.getFirestore(app); }
+    private final StudyResultsService results;
+    public ProfileService(FirebaseApp app, StudyResultsService results) { db = FirestoreClient.getFirestore(app); this.results = results; }
 
     public ProfileResponse get(UserResponse user) {
         DocumentSnapshot account = await(db.collection("users").document(user.uid()).get());
@@ -40,11 +41,11 @@ public class ProfileService {
                 requiredCredits = n.intValue();
             }
         }
-        // No fabricated academic results. Credit calculation belongs to the results module.
+        Integer completedCredits = student ? results.get(user).summary().completedCredits() : null;
         return new ProfileResponse(user.uid(), user.fullName(), user.email(), user.role(),
                 text(detail, "studentCode"), text(detail, "cohortClassCode"), text(detail, "programCode"),
                 text(detail, "department"), text(detail, "position"), curriculumName,
-                curriculumStatus, requiredCredits, null, settings(account));
+                curriculumStatus, requiredCredits, completedCredits, settings(account));
     }
 
     public Settings saveSettings(UserResponse user, Settings settings) {
