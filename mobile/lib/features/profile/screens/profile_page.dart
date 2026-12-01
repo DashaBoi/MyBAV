@@ -7,6 +7,7 @@ import '../models/profile_models.dart';
 import '../services/profile_api.dart';
 import '../profile_ui.dart';
 import '../../results/screens/study_results_page.dart';
+import '../../progress/screens/curriculum_progress_page.dart';
 import 'change_password_form.dart';
 import 'profile_policy_view.dart';
 
@@ -16,6 +17,7 @@ enum _ProfileView {
   password,
   policy,
   results,
+  progress,
 }
 
 class ProfilePage extends StatefulWidget {
@@ -165,7 +167,7 @@ class _ProfilePageState extends State<ProfilePage> {
     final subtitle = [detail?.curriculumName, detail?.department].whereType<String>().join(' · ');
     return Material(color: Colors.white, elevation: 4, shadowColor: AppTheme.navy.withValues(alpha: .12),
       borderRadius: BorderRadius.circular(16), child: InkWell(borderRadius: BorderRadius.circular(16),
-        onTap: () => _feature(tr('Tiến độ chương trình đào tạo', 'Curriculum progress'), widget.onProgress),
+            onTap: () => _go(_ProfileView.progress),
         child: Padding(padding: const EdgeInsets.all(14), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(children: [Expanded(child: Text(tr('Tiến độ chương trình đào tạo', 'Curriculum progress'),
             style: AppTheme.text(13, color: AppTheme.navy, weight: FontWeight.w700))),
@@ -173,13 +175,13 @@ class _ProfilePageState extends State<ProfilePage> {
               style: AppTheme.text(12, color: AppTheme.navy, weight: FontWeight.w700))]),
           const SizedBox(height: 8),
           ClipRRect(borderRadius: BorderRadius.circular(99), child: LinearProgressIndicator(minHeight: 8,
-            value: hasProgress ? (completed! / total!).clamp(0, 1).toDouble() : 0,
+            // ignore: unnecessary_non_null_assertion
+            value: hasProgress ? (completed / total!).clamp(0, 1).toDouble() : 0,
             backgroundColor: AppTheme.pale, color: AppTheme.yellow)),
           const SizedBox(height: 8),
           Text(subtitle.isEmpty ? tr('Chưa có thông tin chương trình đào tạo.', 'No curriculum information yet.') : subtitle,
             style: AppTheme.text(10, color: AppTheme.muted)),
           if (!hasProgress && !_loading) Text(tr('Chưa có dữ liệu tín chỉ tích lũy.', 'Earned credit data is not available yet.'), style: AppTheme.text(10, color: AppTheme.muted)),
-          if (detail?.curriculumStatus == 'draft') Text(tr('Chương trình đào tạo bản nháp', 'Draft curriculum'), style: AppTheme.text(10, color: AppTheme.muted)),
         ]))));
   }
   Widget _logoutButton() => SizedBox(height: 48, child: OutlinedButton(
@@ -271,10 +273,10 @@ class _ProfilePageState extends State<ProfilePage> {
       child: ColoredBox(color: profileBackground, child: switch (_view) {
         _ProfileView.overview => _overview(),
         _ProfileView.settings => _settingsView(),
-        _ProfileView.results => StudyResultsPage(ownerUid: widget.profile.uid, language: _settings.language, onBack: () {_go(_ProfileView.overview);_load();},),
-        _ProfileView.password => ChangePasswordForm(ownerUid: widget.profile.uid, language: _settings.language,
-          onBack: () => _go(_ProfileView.settings), onBusy: (busy) { if (mounted) setState(() => _childBusy = busy); }),
+        _ProfileView.password => ChangePasswordForm(ownerUid: widget.profile.uid, language: _settings.language, onBack: () => _go(_ProfileView.settings), onBusy: (busy) { if (mounted) setState(() => _childBusy = busy); }),
         _ProfileView.policy => ProfilePolicyView(language: _settings.language, version: _version, onBack: () => _go(_ProfileView.settings)),
+        _ProfileView.results => StudyResultsPage(ownerUid: widget.profile.uid, language: _settings.language, onBack: () {_go(_ProfileView.overview);_load();},),
+        _ProfileView.progress => CurriculumProgressPage(ownerUid: widget.profile.uid, language: _settings.language, onBack: () {_go(_ProfileView.overview);_load();},),
       }),
     )));
 }

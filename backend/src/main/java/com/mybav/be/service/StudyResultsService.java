@@ -11,6 +11,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 import java.util.*;
+import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.concurrent.TimeUnit;
 
 @Service
@@ -36,7 +38,10 @@ public class StudyResultsService {
             if (key.isBlank()) continue;
             // Best published attempt per course. F remains visible and contributes zero to GPA.
             var old = results.get(key);
-            if (old == null || number(r.get("gradePoint"),-1) > number(old.get("gradePoint"),-1)) results.put(key,r);
+            boolean passed = "passed".equals(r.get("resultStatus"));
+            boolean oldPassed = old != null && "passed".equals(old.get("resultStatus"));
+            if (old == null || (passed && !oldPassed) || (passed == oldPassed &&
+                number(r.get("gradePoint"),-1) > number(old.get("gradePoint"),-1))) results.put(key,r);
         }
         LinkedHashSet<String> ids = new LinkedHashSet<>();
         requirements.forEach(r -> ids.add(text(r,"courseId","")));
@@ -48,7 +53,8 @@ public class StudyResultsService {
         }
         Map<String,Map<String,Object>> reqByCourse = new LinkedHashMap<>();
         requirements.forEach(r -> reqByCourse.putIfAbsent(text(r,"courseId",""),r));
-        int entryYear = (int) number(profile.get("entryAcademicYear"),2023);
+        int entryYear = (int) number(profile.get("entryAcademicYear"),0);
+        if (entryYear < 1900 || entryYear > 2200) throw new IllegalStateException("Missing valid entryAcademicYear");
         List<Course> courses = new ArrayList<>();
         for (String id : ids) {
             var req = reqByCourse.getOrDefault(id,Map.of());
@@ -77,7 +83,22 @@ public class StudyResultsService {
             terms.add(new Term(term,p[0]+"-"+p[1],first.semester(),first.studyYear(),gpa(inTerm,false),earned(inTerm)));
         }
         String defaultTerm = courses.stream().filter(c -> !"pending".equals(c.status())).map(Course::termId)
-            .max(String::compareTo).orElse(terms.isEmpty() ? "" : terms.getLast().id());
+            .max(String::compareTo).orElse(null);
+        if (defaultTerm == null) {
+            Map<String, AcademicTermDefaults.Period> periods = new HashMap<>();
+            if (!terms.isEmpty()) {
+                var refs = terms.stream().map(t -> db.collection("academic_terms").document(t.id())).toArray(DocumentReference[]::new);
+                for (var doc : await(db.getAll(refs))) {
+                    if (!doc.exists()) continue;
+                    var first = doc.getTimestamp("startDate"); var last = doc.getTimestamp("endDate");
+                    if (first != null && last != null) periods.put(doc.getId(), new AcademicTermDefaults.Period(
+                        first.toDate().toInstant().atZone(ZoneId.of("Asia/Ho_Chi_Minh")).toLocalDate(),
+                        last.toDate().toInstant().atZone(ZoneId.of("Asia/Ho_Chi_Minh")).toLocalDate()));
+                }
+            }
+            defaultTerm = AcademicTermDefaults.choose(terms.stream().map(Term::id).toList(), periods,
+                LocalDate.now(ZoneId.of("Asia/Ho_Chi_Minh")));
+        }
         Double gpa4 = gpa(courses,false);
         var summary = new Summary(gpa4,gpa(courses,true),classification(gpa4),earned(courses),
             (int)number(plan.get("requiredCredits"),0),text(plan,"name",""),Boolean.TRUE.equals(plan.get("isSample")));
