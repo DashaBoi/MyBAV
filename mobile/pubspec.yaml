@@ -31,6 +31,7 @@ dependencies:
   flutter:
     sdk: flutter
   material_ui: ^1.1.0
+  package_info_plus: ^10.2.2
 
 
   # The following adds the Cupertino Icons font to your application.
@@ -80,6 +81,7 @@ flutter:
     - assets/icons/attendance/
     - assets/icons/attendance_history/
     - assets/icons/notifications/
+    - assets/icons/profile/
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images

@@ -45,11 +45,10 @@ class MainBottomNavigation extends StatelessWidget {
         _item('Thông báo', selectedIndex == 3 ? 'assets/icons/notifications/bell_active.svg'
           : _admin ? 'assets/home/admin_bell.svg' : 'assets/home/bell.svg',
           24, selectedIndex == 3, onNotifications, badge: hasUnreadNotifications),
-        _item('Tôi', _admin ? 'assets/home/admin_user.svg' : 'assets/home/user.svg',
-          _admin ? 22 : 24, false, onProfile),
-      ])),
-  ]));
-
+        _item('Tôi', selectedIndex == 4 ? 'assets/icons/profile/user_active.svg'
+            : _admin ? 'assets/home/admin_user.svg' : 'assets/home/user.svg',
+          selectedIndex == 4 ? 24 : (_admin ? 22 : 24), selectedIndex == 4, onProfile,
+        ),])),]));
   Widget _item(String label, String asset, double size, bool selected,
       VoidCallback? onTap, {bool badge = false}) => Expanded(
     child: Padding(padding: const EdgeInsets.only(top: 22), child: InkWell(onTap: onTap,

@@ -1,6 +1,5 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
-import 'dart:convert';
 import 'dart:async';
 
 
@@ -8,12 +7,11 @@ import 'package:mybav/app/app_theme.dart';
 import 'package:mybav/shared/widgets/main_bottom_navigation.dart';
 import 'package:mybav/features/auth/models/app_user.dart';
 import 'package:mybav/features/home/widgets/home_header.dart';
-import 'package:mybav/features/home/widgets/home_notice_banner.dart';
 import 'package:mybav/features/home/widgets/today_schedule_card.dart';
 import 'package:mybav/features/home/services/schedule_api.dart';
 import 'package:mybav/features/schedule/screens/calendar_page.dart';
 import 'package:mybav/features/attendance/screens/attendance_page.dart';
-
+import 'package:mybav/features/profile/screens/profile_page.dart';
 import 'package:mybav/features/notifications/screens/notifications_page.dart';
 import 'package:mybav/features/notifications/services/notification_store.dart';
 
@@ -178,6 +176,17 @@ class _HomePageState extends State<HomePage>
           profile: widget.profile,
           store: _notifications,
         )
+            : _selectedIndex == 4
+            ? ProfilePage(
+          key: ValueKey(widget.profile.uid),
+          profile: widget.profile,
+          onLogout: () async {
+            final callback = widget.onLogout;
+            if (callback != null) {
+              await Future<void>.sync(callback);
+            }
+          },
+        )
             : Column(
           children: [
             // Giữ vùng thanh trạng thái cùng màu đầu trang.
@@ -231,9 +240,11 @@ class _HomePageState extends State<HomePage>
                     ? null
                     : () => setState(() => _selectedIndex = 1),
                 onProfile: () {
-                  if (!_loggingOut) {
-                    _showProfile();
-                  }
+                  FocusManager.instance.primaryFocus?.unfocus();
+
+                  setState(() {
+                    _selectedIndex = 4;
+                  });
                 },
                 onAttendance: _isAdmin
                     ? null
