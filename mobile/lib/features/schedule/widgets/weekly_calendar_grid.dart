@@ -116,7 +116,10 @@ class WeeklyCalendarGrid extends StatelessWidget {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10),
           side: lesson.replacement ? const BorderSide(color: AppTheme.yellow) : BorderSide.none),
         clipBehavior: Clip.antiAlias,
-        child: InkWell(onTap: () => showLessonDetail(context, day, lesson, isLecturer: isLecturer),
+        child: InkWell(onTap: () async {await showLessonDetail(context, day, lesson, isLecturer: isLecturer,
+        );
+          if (context.mounted) await onRefresh();
+        },
           child: SizedBox(height: height, child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
