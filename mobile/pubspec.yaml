@@ -85,6 +85,7 @@ flutter:
     - assets/icons/results/
     - assets/icons/progress/
     - assets/icons/lecturers/
+    - assets/icons/registration/
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images

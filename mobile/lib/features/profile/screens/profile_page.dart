@@ -9,6 +9,7 @@ import '../profile_ui.dart';
 import '../../results/screens/study_results_page.dart';
 import '../../progress/screens/curriculum_progress_page.dart';
 import '../../lecturers/screens/lecturers_page.dart';
+import '../../registration/screens/registration_page.dart';
 import 'change_password_form.dart';
 import 'profile_policy_view.dart';
 
@@ -20,6 +21,7 @@ enum _ProfileView {
   results,
   progress,
   lecturers,
+  registration,
 }
 
 class ProfilePage extends StatefulWidget {
@@ -33,6 +35,7 @@ class ProfilePage extends StatefulWidget {
 
 class _ProfilePageState extends State<ProfilePage> {
   _ProfileView _view = _ProfileView.overview;
+  VoidCallback? _registrationBack;
   VoidCallback? _lecturerBack;
   AccountProfile? _detail;
   AccountSettings _settings = const AccountSettings();
@@ -153,7 +156,7 @@ class _ProfilePageState extends State<ProfilePage> {
           ClipRRect(borderRadius: BorderRadius.circular(14), child: Column(children: [
             if (_student) ...[
               _row('results', tr('Kết quả học tập', 'Academic results'), iconSize: 20, onTap: () => _go(_ProfileView.results),),
-              _row('registration', tr('Đăng ký học phần', 'Course registration'), iconSize: 20, onTap: () => _feature(tr('Đăng ký học phần', 'Course registration'), widget.onRegistration)),
+              _row('registration', tr('Đăng ký học phần', 'Course registration'), iconSize: 20, onTap: () => _go(_ProfileView.registration)),
               _row('lecturers', tr('Đội ngũ giảng viên', 'Lecturers'), iconSize: 20, onTap: () => _go(_ProfileView.lecturers)),
               _row('swap', tr('Sàn đổi lớp', 'Class exchange'), iconSize: 20, onTap: () => _feature(tr('Sàn đổi lớp', 'Class exchange'), widget.onSwap)),
             ],
@@ -273,6 +276,11 @@ class _ProfilePageState extends State<ProfilePage> {
     canPop: _view == _ProfileView.overview && !_busy,
       onPopInvokedWithResult: (didPop, result) {
         if (didPop || _busy) return;
+        if (_view == _ProfileView.registration &&
+            _registrationBack != null) {
+          _registrationBack!();
+          return;
+        }
         if (_view == _ProfileView.lecturers &&
             _lecturerBack != null) {
           _lecturerBack!();
@@ -293,6 +301,7 @@ class _ProfilePageState extends State<ProfilePage> {
         _ProfileView.policy => ProfilePolicyView(language: _settings.language, version: _version, onBack: () => _go(_ProfileView.settings)),
         _ProfileView.results => StudyResultsPage(ownerUid: widget.profile.uid, language: _settings.language, onBack: () {_go(_ProfileView.overview);_load();},),
         _ProfileView.lecturers => LecturersPage(ownerUid: widget.profile.uid, language: _settings.language, onBack: () => _go(_ProfileView.overview), onBackHandlerChanged: (handler) {_lecturerBack = handler;},),
+        _ProfileView.registration => RegistrationPage(ownerUid: widget.profile.uid, language: _settings.language, onBack: () {_go(_ProfileView.overview);_load();}, onBackHandlerChanged: (handler) {_registrationBack = handler;}, onBusy: (busy) {if (mounted) {setState(() => _childBusy = busy);}},),
         _ProfileView.progress => CurriculumProgressPage(ownerUid: widget.profile.uid, language: _settings.language, onBack: () {_go(_ProfileView.overview);_load();},),
       }),
     )));
