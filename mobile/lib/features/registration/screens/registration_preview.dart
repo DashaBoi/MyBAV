@@ -5,30 +5,30 @@ import '../../profile/profile_ui.dart';
 import '../models/registration_models.dart';
 
 typedef RegistrationWeeklySlot = ({
-RegistrationSection section,
-int weekday,
-int shift,
+  RegistrationSection section,
+  int weekday,
+  int shift,
 });
 
 /// One row per registered class + weekday + period across its recorded lessons.
 /// This is a weekly summary; registration conflict checks still use actual dates on the server.
 List<RegistrationWeeklySlot> summarizeRegistrationWeek(
-    List<RegistrationSection> sections, {
-      int round = 1,
-    }) {
+  List<RegistrationSection> sections, {
+  int round = 1,
+}) {
   final seen = <(String, int, int)>{};
   final slots = <RegistrationWeeklySlot>[];
   for (final section in sections.where(
-        (s) => s.holds && s.rounds.contains(round),
+    (s) => s.holds && s.rounds.contains(round),
   )) {
     for (final lesson in section.lessons) {
       final date = DateTime.tryParse(lesson.date);
       if (date == null || lesson.shift < 1 || lesson.shift > 4) continue;
       if (seen.add((section.id, date.weekday, lesson.shift))) {
         slots.add((
-        section: section,
-        weekday: date.weekday,
-        shift: lesson.shift,
+          section: section,
+          weekday: date.weekday,
+          shift: lesson.shift,
         ));
       }
     }
@@ -45,21 +45,21 @@ List<RegistrationWeeklySlot> summarizeRegistrationWeek(
 }
 
 Future<void> showRegistrationPreview(
-    BuildContext context,
-    RegistrationPageData data,
-    String language,
-    ) async {
+  BuildContext context,
+  RegistrationPageData data,
+  String language,
+) async {
   String tr(String vi, String en) => profileText(language, vi, en);
   String dayName(int weekday) => language == 'en'
       ? const [
-    'Monday',
-    'Tuesday',
-    'Wednesday',
-    'Thursday',
-    'Friday',
-    'Saturday',
-    'Sunday',
-  ][weekday - 1]
+          'Monday',
+          'Tuesday',
+          'Wednesday',
+          'Thursday',
+          'Friday',
+          'Saturday',
+          'Sunday',
+        ][weekday - 1]
       : weekday == 7
       ? 'Chủ nhật'
       : 'Thứ ${weekday + 1}';
@@ -144,111 +144,111 @@ Future<void> showRegistrationPreview(
                 Expanded(
                   child: slots.isEmpty
                       ? Center(
-                    child: Padding(
-                      padding: const EdgeInsets.all(24),
-                      child: Text(
-                        tr(
-                          'Chưa có lịch học của các lớp đã đăng ký trong Đợt $selectedRound.',
-                          'No schedule available for your registered classes in Round $selectedRound.',
-                        ),
-                        textAlign: TextAlign.center,
-                        style: AppTheme.text(14, color: AppTheme.muted),
-                      ),
-                    ),
-                  )
-                      : ListView(
-                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-                    children: [
-                      for (int weekday = 1; weekday <= 7; weekday++)
-                        if (slots.any((s) => s.weekday == weekday)) ...[
-                          Text(
-                            dayName(weekday),
-                            style: AppTheme.text(
-                              12,
-                              color: AppTheme.muted,
-                              weight: FontWeight.w600,
+                          child: Padding(
+                            padding: const EdgeInsets.all(24),
+                            child: Text(
+                              tr(
+                                'Chưa có lịch học của các lớp đã đăng ký trong Đợt $selectedRound.',
+                                'No schedule available for your registered classes in Round $selectedRound.',
+                              ),
+                              textAlign: TextAlign.center,
+                              style: AppTheme.text(14, color: AppTheme.muted),
                             ),
                           ),
-                          const SizedBox(height: 8),
-                          for (final entry in slots.where(
-                                (s) => s.weekday == weekday,
-                          ))
-                            Padding(
-                              padding: const EdgeInsets.only(bottom: 8),
-                              child: profileCard([
-                                Padding(
-                                  padding: const EdgeInsets.all(12),
-                                  child: Row(
-                                    children: [
-                                      Container(
-                                        constraints: const BoxConstraints(
-                                          minWidth: 48,
-                                        ),
-                                        padding:
-                                        const EdgeInsets.symmetric(
-                                          horizontal: 10,
-                                          vertical: 12,
-                                        ),
-                                        alignment: Alignment.center,
-                                        decoration: BoxDecoration(
-                                          color: AppTheme.pale,
-                                          borderRadius:
-                                          BorderRadius.circular(8),
-                                        ),
-                                        child: Text(
-                                          '${tr('Ca', 'Period')} ${entry.shift}',
-                                          textAlign: TextAlign.center,
-                                          style: AppTheme.text(
-                                            12,
-                                            color: AppTheme.navy,
-                                            weight: FontWeight.w700,
-                                          ),
-                                        ),
-                                      ),
-                                      const SizedBox(width: 12),
-                                      Expanded(
-                                        child: Column(
-                                          crossAxisAlignment:
-                                          CrossAxisAlignment.start,
+                        )
+                      : ListView(
+                          padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+                          children: [
+                            for (int weekday = 1; weekday <= 7; weekday++)
+                              if (slots.any((s) => s.weekday == weekday)) ...[
+                                Text(
+                                  dayName(weekday),
+                                  style: AppTheme.text(
+                                    12,
+                                    color: AppTheme.muted,
+                                    weight: FontWeight.w600,
+                                  ),
+                                ),
+                                const SizedBox(height: 8),
+                                for (final entry in slots.where(
+                                  (s) => s.weekday == weekday,
+                                ))
+                                  Padding(
+                                    padding: const EdgeInsets.only(bottom: 8),
+                                    child: profileCard([
+                                      Padding(
+                                        padding: const EdgeInsets.all(12),
+                                        child: Row(
                                           children: [
-                                            Text(
-                                              language == 'en' &&
-                                                  entry
-                                                      .section
-                                                      .courseNameEn
-                                                      .isNotEmpty
-                                                  ? entry
-                                                  .section
-                                                  .courseNameEn
-                                                  : entry
-                                                  .section
-                                                  .courseName,
-                                              style: AppTheme.text(
-                                                13,
-                                                color: AppTheme.navy,
-                                                weight: FontWeight.w700,
+                                            Container(
+                                              constraints: const BoxConstraints(
+                                                minWidth: 48,
+                                              ),
+                                              padding:
+                                                  const EdgeInsets.symmetric(
+                                                    horizontal: 10,
+                                                    vertical: 12,
+                                                  ),
+                                              alignment: Alignment.center,
+                                              decoration: BoxDecoration(
+                                                color: AppTheme.pale,
+                                                borderRadius:
+                                                    BorderRadius.circular(8),
+                                              ),
+                                              child: Text(
+                                                '${tr('Ca', 'Period')} ${entry.shift}',
+                                                textAlign: TextAlign.center,
+                                                style: AppTheme.text(
+                                                  12,
+                                                  color: AppTheme.navy,
+                                                  weight: FontWeight.w700,
+                                                ),
                                               ),
                                             ),
-                                            const SizedBox(height: 3),
-                                            Text(
-                                              entry.section.sectionCode,
-                                              style: AppTheme.text(
-                                                11,
-                                                color: AppTheme.muted,
+                                            const SizedBox(width: 12),
+                                            Expanded(
+                                              child: Column(
+                                                crossAxisAlignment:
+                                                    CrossAxisAlignment.start,
+                                                children: [
+                                                  Text(
+                                                    language == 'en' &&
+                                                            entry
+                                                                .section
+                                                                .courseNameEn
+                                                                .isNotEmpty
+                                                        ? entry
+                                                              .section
+                                                              .courseNameEn
+                                                        : entry
+                                                              .section
+                                                              .courseName,
+                                                    style: AppTheme.text(
+                                                      13,
+                                                      color: AppTheme.navy,
+                                                      weight: FontWeight.w700,
+                                                    ),
+                                                  ),
+                                                  const SizedBox(height: 3),
+                                                  Text(
+                                                    entry.section.sectionCode,
+                                                    style: AppTheme.text(
+                                                      11,
+                                                      color: AppTheme.muted,
+                                                    ),
+                                                  ),
+                                                ],
                                               ),
                                             ),
                                           ],
                                         ),
                                       ),
-                                    ],
+                                    ]),
                                   ),
-                                ),
-                              ]),
-                            ),
-                          const SizedBox(height: 8),
-                        ],
-                    ],
-                  ),
+                                const SizedBox(height: 8),
+                              ],
+                          ],
+                        ),
                 ),
               ],
             ),

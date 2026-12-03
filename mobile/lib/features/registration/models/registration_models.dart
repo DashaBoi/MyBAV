@@ -44,6 +44,32 @@ class RegistrationLesson {
       mode = j['mode'] as String? ?? '';
 }
 
+class RegistrationPrerequisite {
+  final String courseId, courseCode, name, nameEn;
+  final int credits;
+  final bool passed;
+  RegistrationPrerequisite(Map<String, dynamic> j)
+    : courseId = j['courseId'] as String? ?? '',
+      courseCode = j['courseCode'] as String? ?? j['courseId'] as String? ?? '',
+      name = j['name'] as String? ?? '',
+      nameEn = translatedValue(j, 'name'),
+      credits = (j['credits'] as num?)?.toInt() ?? 0,
+      passed = j['passed'] == true;
+}
+
+class RegistrationConflict {
+  final String sectionId, sectionCode, courseName, courseNameEn;
+  final List<RegistrationLesson> lessons;
+  RegistrationConflict(Map<String, dynamic> j)
+    : sectionId = j['sectionId'] as String? ?? '',
+      sectionCode = j['sectionCode'] as String? ?? '',
+      courseName = j['courseName'] as String? ?? '',
+      courseNameEn = translatedValue(j, 'courseName'),
+      lessons = (j['lessons'] as List? ?? [])
+          .map((v) => RegistrationLesson(Map<String, dynamic>.from(v as Map)))
+          .toList();
+}
+
 class RegistrationSection {
   final String id,
       sectionCode,
@@ -65,6 +91,8 @@ class RegistrationSection {
   final List<int> rounds;
   final List<RegistrationLesson> lessons;
   final bool canRegister, canWithdraw, canRespond;
+  final List<RegistrationPrerequisite> prerequisites;
+  final List<RegistrationConflict> conflicts;
   bool get holds =>
       {'trial', 'pending_allocation', 'official'}.contains(enrollmentStatus);
   RegistrationSection(Map<String, dynamic> j)
@@ -95,7 +123,27 @@ class RegistrationSection {
           .toList(),
       canRegister = j['canRegister'] == true,
       canWithdraw = j['canWithdraw'] == true,
-      canRespond = j['canRespond'] == true;
+      canRespond = j['canRespond'] == true,
+      prerequisites = (j['prerequisites'] as List? ?? [])
+          .map(
+            (v) =>
+                RegistrationPrerequisite(Map<String, dynamic>.from(v as Map)),
+          )
+          .toList(),
+      conflicts = (j['conflicts'] as List? ?? [])
+          .map((v) => RegistrationConflict(Map<String, dynamic>.from(v as Map)))
+          .toList();
+}
+
+class RegistrationAllocation {
+  final String enrollmentId, sectionId, outcome, runId;
+  final bool lottery;
+  RegistrationAllocation(Map<String, dynamic> j)
+    : enrollmentId = j['enrollmentId'] as String? ?? '',
+      sectionId = j['sectionId'] as String? ?? '',
+      outcome = j['outcome'] as String? ?? '',
+      runId = j['runId'] as String? ?? '',
+      lottery = j['lottery'] == true;
 }
 
 class RegistrationPageData {
@@ -104,6 +152,7 @@ class RegistrationPageData {
   final RegistrationPolicy policy;
   final int selectedCredits, missingCredits;
   final List<RegistrationSection> sections;
+  final List<RegistrationAllocation> allocationResults;
   RegistrationPageData(Map<String, dynamic> j)
     : terms = (j['terms'] as List)
           .map((v) => RegistrationTerm(Map<String, dynamic>.from(v as Map)))
@@ -114,6 +163,11 @@ class RegistrationPageData {
       ),
       selectedCredits = (j['selectedCredits'] as num).toInt(),
       missingCredits = (j['missingCredits'] as num).toInt(),
+      allocationResults = (j['allocationResults'] as List? ?? [])
+          .map(
+            (v) => RegistrationAllocation(Map<String, dynamic>.from(v as Map)),
+          )
+          .toList(),
       sections = (j['sections'] as List)
           .map((v) => RegistrationSection(Map<String, dynamic>.from(v as Map)))
           .toList();

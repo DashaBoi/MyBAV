@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:mybav/app/app_theme.dart';
@@ -8,6 +9,7 @@ import '../models/registration_models.dart';
 import '../services/registration_api.dart';
 import 'registration_text.dart';
 import 'registration_preview.dart';
+import 'registration_allocation_view.dart';
 
 class RegistrationPage extends StatefulWidget {
   final String ownerUid, language;
@@ -26,7 +28,14 @@ class RegistrationPage extends StatefulWidget {
   State<RegistrationPage> createState() => _RegistrationPageState();
 }
 
-class _RegistrationPageState extends State<RegistrationPage> {
+class _RegistrationPageState extends State<RegistrationPage>
+    with WidgetsBindingObserver {
+  Timer? _phaseTimer;
+  String _flow = '';
+  final _asked = <String>{};
+  final _shownResults = <String>{};
+  bool _promptOpen = false;
+  RegistrationSection? _reasonSection;
   final _search = TextEditingController();
   RegistrationPageData? _data;
   String? _term;
@@ -43,12 +52,19 @@ class _RegistrationPageState extends State<RegistrationPage> {
   void initState() {
     super.initState();
     _search.addListener(_query);
+    WidgetsBinding.instance.addObserver(this);
+    _phaseTimer = Timer.periodic(const Duration(seconds: 45), (_) {
+      if (mounted && !_busy && !_loading && !_promptOpen && _flow.isEmpty)
+        _load();
+    });
     widget.onBackHandlerChanged?.call(_back);
     _load();
   }
 
   @override
   void dispose() {
+    _phaseTimer?.cancel();
+    WidgetsBinding.instance.removeObserver(this);
     widget.onBackHandlerChanged?.call(null);
     _search.removeListener(_query);
     _search.dispose();
@@ -60,13 +76,45 @@ class _RegistrationPageState extends State<RegistrationPage> {
   }
 
   void _back() {
-    if (!_busy) widget.onBack();
+    if (_busy) return;
+    if (_flow.isNotEmpty) {
+      setState(() => _flow = '');
+      _promptNext();
+      return;
+    }
+    widget.onBack();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed && !_busy && !_promptOpen) _load();
+  }
+
+  void _promptNext() {
+    if (!mounted ||
+        _busy ||
+        _promptOpen ||
+        _flow.isNotEmpty ||
+        _data?.policy.phase != 'feedback')
+      return;
+    final pending = _data!.sections
+        .where((s) => s.canRespond && !_asked.contains(s.enrollmentId))
+        .toList();
+    if (pending.isEmpty) return;
+    final section = pending.first;
+    _asked.add(section.enrollmentId);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && !_busy && _flow.isEmpty) _respond(section);
+    });
   }
 
   @override
   void didUpdateWidget(covariant RegistrationPage old) {
     super.didUpdateWidget(old);
     if (old.ownerUid != widget.ownerUid) {
+      _asked.clear();
+      _shownResults.clear();
+      _flow = '';
       _data = null;
       _term = null;
       _mine = false;
@@ -88,7 +136,15 @@ class _RegistrationPageState extends State<RegistrationPage> {
           _data = data;
           _term = data.selectedTermId;
           _loading = false;
+          if (data.allocationResults.isNotEmpty &&
+              data.policy.phase == 'supplemental') {
+            final key =
+                data.allocationResults.map((r) => r.runId).toSet().toList()
+                  ..sort();
+            if (_shownResults.add(key.join('|'))) _flow = 'results';
+          }
         });
+      _promptNext();
     } catch (_) {
       if (mounted && version == _version)
         setState(() {
@@ -102,15 +158,25 @@ class _RegistrationPageState extends State<RegistrationPage> {
     RegistrationSection section,
     String action, {
     bool? continueStudying,
+    String? reason,
+    String? reasonText,
   }) async {
     if (_busy) return;
     setState(() => _busy = true);
     widget.onBusy?.call(true);
     try {
-      final code = await RegistrationApi(widget.ownerUid)
-          .command(section.id, action, continueStudying: continueStudying);
+      final code = await RegistrationApi(widget.ownerUid).command(
+        section.id,
+        action,
+        continueStudying: continueStudying,
+        reason: reason,
+        reasonText: reasonText,
+      );
       if (!mounted) return;
-      profileNotice(context, message(code));
+      if (action == 'respond')
+        setState(() => _flow = 'sent');
+      else
+        profileNotice(context, message(code));
       await _load();
     } catch (e) {
       if (!mounted) return;
@@ -147,9 +213,11 @@ class _RegistrationPageState extends State<RegistrationPage> {
     _ => '',
   };
   String shortReason(String code) => switch (code) {
+    'ALLOCATION_LOST_CLASS' => tr('Chọn lớp khác', 'Choose another'),
+    'ALLOCATION_PENDING' => tr('Đang xếp lớp', 'Allocating'),
     'REGISTRATION_CLOSED' => tr('Chưa mở', 'Closed'),
     'SECTION_CLOSED' => tr('Chưa mở', 'Closed'),
-    'DUPLICATE_COURSE' => tr('Trùng môn', 'Already selected'),
+    'DUPLICATE_COURSE' => tr('Đã có lớp', 'Class selected'),
     'SCHEDULE_CONFLICT' => tr('Trùng lịch', 'Conflict'),
     'SECTION_FULL' => tr('Đã đầy', 'Full'),
     'PREREQUISITE_MISSING' => tr('Thiếu tiên quyết', 'Prerequisite'),
@@ -473,6 +541,9 @@ class _RegistrationPageState extends State<RegistrationPage> {
   }
 
   Future<void> _respond(RegistrationSection s) async {
+    if (_busy || _promptOpen) return;
+    _promptOpen = true;
+    _asked.add(s.enrollmentId);
     final answer = await showModalBottomSheet<bool>(
       context: context,
       isScrollControlled: true,
@@ -488,6 +559,23 @@ class _RegistrationPageState extends State<RegistrationPage> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              Center(
+                child: Container(
+                  width: 56,
+                  height: 56,
+                  padding: const EdgeInsets.all(14),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFFFF1D6),
+                    borderRadius: BorderRadius.circular(28),
+                  ),
+                  child: SvgPicture.asset(
+                    'assets/icons/registration/trial_end.svg',
+                    width: 28,
+                    height: 28,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 12),
               Text(
                 tr('Hết tuần học thử', 'Trial continuation'),
                 textAlign: TextAlign.center,
@@ -537,11 +625,282 @@ class _RegistrationPageState extends State<RegistrationPage> {
         ),
       ),
     );
-    if (mounted && answer != null)
-      await _mutate(s, 'respond', continueStudying: answer);
+    _promptOpen = false;
+    if (!mounted || answer == null) return;
+    if (answer) {
+      await _mutate(s, 'respond', continueStudying: true);
+    } else {
+      setState(() {
+        _reasonSection = s;
+        _flow = 'reason';
+      });
+    }
+  }
+
+  Widget _blockedCard(String title, String subtitle) => Container(
+    width: double.infinity,
+    margin: const EdgeInsets.only(top: 6, bottom: 4),
+    padding: const EdgeInsets.all(12),
+    decoration: BoxDecoration(
+      color: profileBackground,
+      borderRadius: BorderRadius.circular(10),
+    ),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          title,
+          style: AppTheme.text(
+            13,
+            color: AppTheme.navy,
+            weight: FontWeight.w700,
+          ),
+        ),
+        if (subtitle.isNotEmpty) ...[
+          const SizedBox(height: 3),
+          Text(
+            subtitle,
+            style: AppTheme.text(11, color: AppTheme.muted, height: 1.35),
+          ),
+        ],
+      ],
+    ),
+  );
+
+  void _blocked(RegistrationSection section) {
+    FocusManager.instance.primaryFocus?.unfocus();
+    final prerequisite = section.blockedReason == 'PREREQUISITE_MISSING';
+    final duplicate = section.blockedReason == 'DUPLICATE_COURSE';
+    final missing = section.prerequisites.where((p) => !p.passed).toList();
+    final completed = section.prerequisites.where((p) => p.passed).toList();
+    final existing =
+        _data?.sections
+            .where(
+              (s) =>
+                  s.holds &&
+                  s.courseId == section.courseId &&
+                  s.id != section.id,
+            )
+            .toList() ??
+        <RegistrationSection>[];
+    String courseTitle(RegistrationPrerequisite p) =>
+        '${p.courseCode} · ${widget.language == 'en' ? p.nameEn : p.name}';
+    String conflictsSchedule(RegistrationConflict c) => c.lessons
+        .map((l) => '${day(l.date)} · ${tr('Ca', 'Period')} ${l.shift}')
+        .toSet()
+        .join(' - ');
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.white,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (ctx) => SafeArea(
+        top: false,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            maxHeight: MediaQuery.sizeOf(ctx).height * .85,
+          ),
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(16, 10, 16, 20),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Center(
+                  child: Container(
+                    width: 40,
+                    height: 4,
+                    margin: const EdgeInsets.only(bottom: 18),
+                    decoration: BoxDecoration(
+                      color: AppTheme.pale,
+                      borderRadius: BorderRadius.circular(4),
+                    ),
+                  ),
+                ),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Icon(
+                      prerequisite
+                          ? Icons.lock_outline
+                          : duplicate
+                          ? Icons.info_outline
+                          : Icons.warning_amber_rounded,
+                      size: 22,
+                      color: prerequisite || duplicate
+                          ? AppTheme.navy
+                          : const Color(0xFFB3261E),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        prerequisite
+                            ? tr(
+                                'Chưa đủ điều kiện tiên quyết',
+                                'Prerequisites not met',
+                              )
+                            : duplicate
+                            ? tr(
+                                'Không thể đăng ký hai lớp cùng môn',
+                                'One class per course',
+                              )
+                            : tr('Lớp bị trùng lịch', 'Schedule conflict'),
+                        style: AppTheme.text(
+                          18,
+                          color: AppTheme.navy,
+                          weight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 16),
+                if (prerequisite) ...[
+                  Text(
+                    '${section.courseCode} · ${name(section)}',
+                    style: AppTheme.text(
+                      13,
+                      color: AppTheme.navy,
+                      weight: FontWeight.w700,
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  Text(
+                    '${tr('Còn thiếu', 'Not completed')} (${missing.length})',
+                    style: AppTheme.text(
+                      12,
+                      color: const Color(0xFFB3261E),
+                      weight: FontWeight.w600,
+                    ),
+                  ),
+                  for (final p in missing)
+                    _blockedCard(
+                      courseTitle(p),
+                      '${p.credits} ${tr('TC', 'credits')}',
+                    ),
+                  if (section.prerequisites.isEmpty)
+                    Text(
+                      message(section.blockedReason),
+                      style: AppTheme.text(12, color: AppTheme.muted),
+                    ),
+                  if (completed.isNotEmpty) ...[
+                    const SizedBox(height: 8),
+                    Text(
+                      '${tr('Đã hoàn thành', 'Completed')} (${completed.length})',
+                      style: AppTheme.text(
+                        12,
+                        color: AppTheme.muted,
+                        weight: FontWeight.w600,
+                      ),
+                    ),
+                    for (final p in completed)
+                      _blockedCard(
+                        courseTitle(p),
+                        '${p.credits} ${tr('TC', 'credits')}',
+                      ),
+                  ],
+                  const SizedBox(height: 8),
+                  Text(
+                    tr(
+                      'Phải có kết quả đã đạt học phần tiên quyết. Đăng ký học phần đó chưa được tính là hoàn thành.',
+                      'A passed prerequisite result is required. Enrolling in that course does not count as completion.',
+                    ),
+                    style: AppTheme.text(
+                      11,
+                      color: AppTheme.muted,
+                      height: 1.4,
+                    ),
+                  ),
+                ] else ...[
+                  Text(
+                    tr('Lớp bạn chọn', 'Selected class'),
+                    style: AppTheme.text(12, color: AppTheme.muted),
+                  ),
+                  _blockedCard(
+                    name(section),
+                    '${section.sectionCode} · ${rounds(section)}\n${schedule(section)}',
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    duplicate
+                        ? tr('Bạn đã đăng ký lớp', 'You already selected')
+                        : tr('Trùng với', 'Conflicts with'),
+                    style: AppTheme.text(12, color: AppTheme.muted),
+                  ),
+                  if (duplicate)
+                    for (final held in existing)
+                      _blockedCard(
+                        name(held),
+                        '${held.sectionCode} · ${rounds(held)}\n${schedule(held)}',
+                      ),
+                  if (!duplicate)
+                    for (final conflict in section.conflicts)
+                      _blockedCard(
+                        widget.language == 'en'
+                            ? conflict.courseNameEn
+                            : conflict.courseName,
+                        '${conflict.sectionCode}\n${conflictsSchedule(conflict)}',
+                      ),
+                  if ((duplicate && existing.isEmpty) ||
+                      (!duplicate && section.conflicts.isEmpty))
+                    Text(
+                      message(section.blockedReason),
+                      style: AppTheme.text(12, color: AppTheme.muted),
+                    ),
+                  if (duplicate)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 8),
+                      child: Text(
+                        tr(
+                          'Mỗi học phần chỉ được giữ một lớp trong cùng học kỳ. Nếu muốn chọn lớp khác, hãy hủy lớp hiện tại khi còn được phép.',
+                          'Only one class per course is allowed in a semester. Withdraw the current class first, if withdrawal is still allowed.',
+                        ),
+                        style: AppTheme.text(
+                          11,
+                          color: AppTheme.muted,
+                          height: 1.4,
+                        ),
+                      ),
+                    ),
+                ],
+                const SizedBox(height: 16),
+                SizedBox(
+                  height: 48,
+                  child: FilledButton(
+                    style: FilledButton.styleFrom(
+                      backgroundColor: AppTheme.navy,
+                      foregroundColor: Colors.white,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
+                    onPressed: () => Navigator.pop(ctx),
+                    child: Text(
+                      tr('Đã hiểu', 'Understood'),
+                      style: AppTheme.text(14, weight: FontWeight.w700),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
   }
 
   void _detail(RegistrationSection s) {
+    if (!s.holds &&
+        {
+          'SCHEDULE_CONFLICT',
+          'PREREQUISITE_MISSING',
+          'DUPLICATE_COURSE',
+        }.contains(s.blockedReason)) {
+      _blocked(s);
+      return;
+    }
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
@@ -720,9 +1079,7 @@ class _RegistrationPageState extends State<RegistrationPage> {
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
             child: Row(
               children: [
-                Expanded(
-                child: _classLabel(s),
-                ),
+                Expanded(child: _classLabel(s)),
                 const SizedBox(width: 8),
                 Material(
                   color: background,
@@ -843,6 +1200,42 @@ class _RegistrationPageState extends State<RegistrationPage> {
   @override
   Widget build(BuildContext context) {
     final data = _data;
+    if (data != null && _flow == 'results')
+      return RegistrationAllocationView(
+        data: data,
+        language: widget.language,
+        onBack: _back,
+        onSupplemental: () {
+          setState(() => _flow = '');
+        },
+        onPreview: () =>
+            showRegistrationPreview(context, data, widget.language),
+      );
+    if (_flow == 'sent')
+      return RegistrationResponseSaved(
+        language: widget.language,
+        busy: _busy,
+        onBack: () {
+          setState(() => _flow = '');
+          _promptNext();
+        },
+      );
+    if (_flow == 'reason' && _reasonSection != null)
+      return RegistrationStopReason(
+        section: _reasonSection!,
+        language: widget.language,
+        schedule: schedule(_reasonSection!),
+        rounds: rounds(_reasonSection!),
+        busy: _busy,
+        onBack: _back,
+        onSubmit: (reason, text) => _mutate(
+          _reasonSection!,
+          'respond',
+          continueStudying: false,
+          reason: reason,
+          reasonText: text,
+        ),
+      );
     final groups = <String, List<RegistrationSection>>{};
     for (final s in data?.sections ?? <RegistrationSection>[]) {
       if (_mine && !s.holds) continue;
@@ -897,6 +1290,18 @@ class _RegistrationPageState extends State<RegistrationPage> {
             ],
           ),
         ),
+        if (data != null && data.allocationResults.isNotEmpty)
+          TextButton(
+            onPressed: _busy ? null : () => setState(() => _flow = 'results'),
+            child: Text(
+              tr('Xem kết quả xếp lớp', 'View allocation results'),
+              style: AppTheme.text(
+                13,
+                color: AppTheme.navy,
+                weight: FontWeight.w700,
+              ),
+            ),
+          ),
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
           child: SizedBox(
@@ -1125,6 +1530,7 @@ class _RegistrationPageState extends State<RegistrationPage> {
       ],
     );
   }
+
   Widget _classLabel(RegistrationSection s) {
     final title =
         '${s.sectionCode}${s.rounds.isEmpty ? '' : ' · ${rounds(s)}'}';
@@ -1157,11 +1563,7 @@ class _RegistrationPageState extends State<RegistrationPage> {
               child: Text(
                 schedule(s),
                 softWrap: true,
-                style: AppTheme.text(
-                  9.5,
-                  color: AppTheme.muted,
-                  height: 1.25,
-                ),
+                style: AppTheme.text(9.5, color: AppTheme.muted, height: 1.25),
               ),
             ),
           ],

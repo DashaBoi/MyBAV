@@ -1,5 +1,13 @@
 String registrationMessage(String code, bool english) {
   final pair = switch (code) {
+    'ALLOCATION_PENDING' => (
+      'Hệ thống đang chốt kết quả xếp lớp. Vui lòng thử lại sau ít phút.',
+      'Class allocation is being finalized. Please try again shortly.',
+    ),
+    'ALLOCATION_LOST_CLASS' => (
+      'Bạn cần chọn lớp khác của cùng học phần.',
+      'Choose another class for this course.',
+    ),
     'TRIAL_ENDED' => (
       'Lớp đã qua tuần học thử.',
       'The trial week for this class has ended.',

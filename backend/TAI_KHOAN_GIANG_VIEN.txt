@@ -1,0 +1,71 @@
+TÀI KHOẢN GIẢNG VIÊN THAM CHIẾU TỪ HAI PDF
+
+Các email dưới đây dành cho trường hợp tạo tài khoản mới. Nếu Firebase đã có đúng giảng viên, script dùng tài khoản hiện có và in email thực tế ra console.
+Mật khẩu tài khoản mới: mật khẩu bạn nhập khi chạy Setup-RegistrationDemo.ps1. Mật khẩu hiện có không bị đổi. Chọn vai trò Giáo viên khi đăng nhập. Không gửi email.
+
+Lê Thị Kim Huệ | gv.le.thi.kim.hue@mybav.example
+Nguyễn Thị Thục | gv.nguyen.thi.thuc@mybav.example
+Trương Thị Thuỳ Dương | gv.truong.thi.thuy.duong@mybav.example
+Phan Thanh Đức | gv.phan.thanh.duc@mybav.example
+Nguyễn Phan Tình | gv.nguyen.phan.tinh@mybav.example
+Nguyễn Thúy Hải | gv.nguyen.thuy.hai@mybav.example
+Nguyễn Thanh Thuỷ | gv.nguyen.thanh.thuy@mybav.example
+Trần Thị Thục | gv.tran.thi.thuc@mybav.example
+Nguyễn Thị Minh | gv.nguyen.thi.minh@mybav.example
+Nguyễn Thị Mai Dung | gv.nguyen.thi.mai.dung@mybav.example
+Kiều Nguyệt Kim | gv.kieu.nguyet.kim@mybav.example
+Vũ Mai Phương | gv.vu.mai.phuong@mybav.example
+Vũ Thị Thu Hiền | gv.vu.thi.thu.hien@mybav.example
+Vũ Quốc Huy | gv.vu.quoc.huy@mybav.example
+Nguyễn Thị Hồng Minh | gv.nguyen.thi.hong.minh@mybav.example
+Nguyễn Thị Thu Trang | gv.nguyen.thi.thu.trang@mybav.example
+Lê Cẩm Tú | gv.le.cam.tu@mybav.example
+Lê Thị Anh | gv.le.thi.anh@mybav.example
+Nguyễn Văn Hiếu | gv.nguyen.van.hieu@mybav.example
+
+DANH SÁCH MÃ LỚP GỐC TRONG PDF (giữ nguyên A/J và số lớp)
+231IS52J01 | Không ghi giảng viên ở dòng này
+231IS57J01 | Không ghi giảng viên ở dòng này
+231JAP301J01 | Không ghi giảng viên ở dòng này
+231MAT12J01 | Không ghi giảng viên ở dòng này
+231PLT07J01 | Không ghi giảng viên ở dòng này
+231SPT01J01 | Không ghi giảng viên ở dòng này
+231PLT07A04 | Lê Thị Kim Huệ
+231LAW01A03 | Nguyễn Thị Thục
+231MAT12A01 | Trương Thị Thuỳ Dương
+231IS57A01 | Phan Thanh Đức
+231IS52A04 | Nguyễn Phan Tình
+231BUS20A01 | Nguyễn Thúy Hải
+232IS22J02 | Nguyễn Thanh Thuỷ
+232JAP201J01 | Trần Thị Thục
+232JAP302J01 | Nguyễn Thị Minh
+232LAW01J03 | Nguyễn Thị Mai Dung
+232MAT13J01 | Kiều Nguyệt Kim
+232PLT08J01 | Vũ Mai Phương
+232PLT09J03 | Vũ Thị Thu Hiền
+232SPT02J01 | Vũ Quốc Huy
+232ENG01A01 | Nguyễn Thị Hồng Minh
+232IS21A01 | Nguyễn Thị Thu Trang
+232IS22A01 | Lê Cẩm Tú
+232MAT13A01 | Kiều Nguyệt Kim
+232PLT08A02 | Lê Thị Anh
+232PLT09A04 | Nguyễn Văn Hiếu
+
+MÃ HIỂN THỊ CHO BỘ THỬ HK1 NĂM 2026
+Các mã 261 bên dưới được sinh theo quy tắc bạn yêu cầu; PDF gốc thuộc 2023-2024 nên không xác nhận phân công thật năm 2026.
+261IS52J01 | Nguyễn Phan Tình
+261IS52J02 | Nguyễn Phan Tình
+261IS57J01 | Phan Thanh Đức
+261IS57J02 | Phan Thanh Đức
+261PLT07J01 | Lê Thị Kim Huệ
+261PLT07J02 | Lê Thị Kim Huệ
+261IS22J01 | Lê Cẩm Tú
+261IS22J02 | Nguyễn Thanh Thuỷ
+261LAW01J01 | Nguyễn Thị Thục
+261LAW01J02 | Nguyễn Thị Mai Dung
+261IS21J01 | Nguyễn Thị Thu Trang
+261IS21J02 | Nguyễn Thị Thu Trang
+261MAT12J01 | Trương Thị Thuỳ Dương
+261MAT12J02 | Trương Thị Thuỳ Dương
+261MAT13J01 | Kiều Nguyệt Kim
+261MAT13J02 | Kiều Nguyệt Kim

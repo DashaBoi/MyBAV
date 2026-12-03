@@ -21,6 +21,8 @@ class RegistrationApi {
     String section,
     String action, {
     bool? continueStudying,
+    String? reason,
+    String? reasonText,
   }) async =>
       (await _request(
             body: {
@@ -28,6 +30,8 @@ class RegistrationApi {
               'action': action,
               if (continueStudying != null)
                 'continueStudying': continueStudying,
+              if (reason != null) 'reason': reason,
+              if (reasonText != null) 'reasonText': reasonText,
             },
           ))['code']
           as String;

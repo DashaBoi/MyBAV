@@ -60,14 +60,6 @@ class _AdminTeachingLeavePageState extends State<AdminTeachingLeavePage> {
             padding: const EdgeInsets.symmetric(vertical: 8),
             child: Row(
               children: [
-                IconButton(
-                  onPressed: widget.onBack,
-                  icon: const Icon(
-                    Icons.arrow_back_ios_new,
-                    color: Colors.white,
-                    size: 20,
-                  ),
-                ),
                 Expanded(
                   child: Text(
                     tr('Báo nghỉ giảng dạy', 'Teaching absence reports'),

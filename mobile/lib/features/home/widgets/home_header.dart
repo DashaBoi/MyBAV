@@ -2,7 +2,6 @@ import 'package:mybav/core/localization/app_language.dart';
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../../app/app_theme.dart';
 
@@ -91,15 +90,6 @@ class _HomeHeaderState extends State<HomeHeader> {
                 clipBehavior: Clip.antiAlias,
                 padding: const EdgeInsets.fromLTRB(4, 2, 4, 0),
                 child: Image.asset('assets/home/logo.png', fit: BoxFit.contain),
-              ),
-              IconButton(
-                tooltip: AppLanguage.tr('Tìm kiếm', 'Search'),
-                onPressed: widget.onSearch,
-                icon: SvgPicture.asset(
-                  'assets/home/search.svg',
-                  width: 22,
-                  height: 22,
-                ),
               ),
             ],
           ),

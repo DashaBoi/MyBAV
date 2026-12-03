@@ -1,14 +1,14 @@
 package com.mybav.be.config;
-import com.mybav.be.service.RegistrationService;
+import com.mybav.be.service.RegistrationAllocationService;
 import org.springframework.context.annotation.*;
 import org.springframework.scheduling.annotation.*;
 import org.slf4j.*;
 @Configuration
 @EnableScheduling
-@Profile("!registration-config")
+@Profile("!registration-config & !seed-registration-demo")
 public class RegistrationMaintenance {
  private static final Logger LOG=LoggerFactory.getLogger(RegistrationMaintenance.class);
- private final RegistrationService service;
- public RegistrationMaintenance(RegistrationService service){this.service=service;}
- @Scheduled(fixedDelay=60000,initialDelay=60000) public void expire(){try{service.expirePending();}catch(Exception e){LOG.error("Trial continuation expiry failed; next run will retry",e);}}
+ private final RegistrationAllocationService allocation;
+ public RegistrationMaintenance(RegistrationAllocationService allocation){this.allocation=allocation;}
+ @Scheduled(fixedDelay=60000,initialDelay=60000) public void expire(){try{allocation.sweep();}catch(Exception e){LOG.error("Trial feedback/allocation maintenance failed; next run will resume",e);}}
 }
