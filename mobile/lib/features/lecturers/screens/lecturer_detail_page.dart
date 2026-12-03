@@ -287,10 +287,6 @@ class _LecturerDetailPageState extends State<LecturerDetailPage> {
                             weight: FontWeight.w600,
                           ),
                         ),
-                        Text(
-                          '${course.courseCode} · ${course.credits} ${tr('TC', 'cr')}',
-                          style: AppTheme.text(11, color: AppTheme.muted),
-                        ),
                       ],
                     ),
                   ),

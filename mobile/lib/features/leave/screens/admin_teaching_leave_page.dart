@@ -125,8 +125,8 @@ class _AdminTeachingLeavePageState extends State<AdminTeachingLeavePage> {
                             padding: const EdgeInsets.only(bottom: 12),
                             child: Text(
                               tr(
-                                'Đang hiển thị tối đa 100 báo nghỉ. Xử lý xong và tải lại để xem tiếp.',
-                                'Showing up to 100 reports. Process these and refresh to see more.',
+                                'Xử lý xong và tải lại để xem tiếp.',
+                                'Process these and refresh to see more.',
                               ),
                               style: AppTheme.text(12, color: AppTheme.muted),
                             ),

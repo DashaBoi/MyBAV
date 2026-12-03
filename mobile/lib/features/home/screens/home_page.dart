@@ -2,8 +2,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'dart:async';
 
-
 import 'package:mybav/app/app_theme.dart';
+import 'package:mybav/features/admin/screens/admin_shell.dart';
 import 'package:mybav/shared/widgets/main_bottom_navigation.dart';
 import 'package:mybav/features/auth/models/app_user.dart';
 import 'package:mybav/features/home/widgets/home_header.dart';
@@ -33,8 +33,7 @@ class HomePage extends StatefulWidget {
   State<HomePage> createState() => _HomePageState();
 }
 
-class _HomePageState extends State<HomePage>
-    with WidgetsBindingObserver {
+class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
   bool _loggingOut = false;
   int _selectedIndex = 0;
   bool get _isAdmin => widget.profile.role == 'admin';
@@ -46,6 +45,7 @@ class _HomePageState extends State<HomePage>
       setState(() {});
     }
   }
+
   String get _notice {
     if (_isAdmin) return '2 yêu cầu đang chờ xử lý';
 
@@ -92,18 +92,12 @@ class _HomePageState extends State<HomePage>
                 const SizedBox(height: 8),
                 Text(
                   widget.profile.email,
-                  style: AppTheme.text(
-                    14,
-                    color: AppTheme.muted,
-                  ),
+                  style: AppTheme.text(14, color: AppTheme.muted),
                 ),
                 const SizedBox(height: 4),
                 Text(
                   _roleLabel,
-                  style: AppTheme.text(
-                    14,
-                    color: AppTheme.muted,
-                  ),
+                  style: AppTheme.text(14, color: AppTheme.muted),
                 ),
                 const SizedBox(height: 24),
                 SizedBox(
@@ -138,11 +132,7 @@ class _HomePageState extends State<HomePage>
       if (!mounted) return;
 
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text(
-            'Chưa thể đăng xuất. Vui lòng thử lại.',
-          ),
-        ),
+        const SnackBar(content: Text('Chưa thể đăng xuất. Vui lòng thử lại.')),
       );
     } finally {
       if (mounted) {
@@ -153,6 +143,20 @@ class _HomePageState extends State<HomePage>
 
   @override
   Widget build(BuildContext context) {
+    if (_isAdmin) {
+      return AnnotatedRegion<SystemUiOverlayStyle>(
+        value: SystemUiOverlayStyle.light.copyWith(
+          statusBarColor: Colors.transparent,
+          systemNavigationBarColor: Colors.white,
+          systemNavigationBarIconBrightness: Brightness.dark,
+        ),
+        child: AdminShell(
+          key: ValueKey('admin-${widget.profile.uid}'),
+          profile: widget.profile,
+          onLogout: widget.onLogout,
+        ),
+      );
+    }
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light.copyWith(
         statusBarColor: Colors.transparent,
@@ -165,64 +169,54 @@ class _HomePageState extends State<HomePage>
             ? CalendarPage(profile: widget.profile)
             : _selectedIndex == 2
             ? AttendancePage(
-          role: widget.profile.role,
-          onDone: () {
-            setState(() => _selectedIndex = 0);
-            _loadSchedule();
-          },
-        )
+                role: widget.profile.role,
+                onDone: () {
+                  setState(() => _selectedIndex = 0);
+                  _loadSchedule();
+                },
+              )
             : _selectedIndex == 3
-            ? NotificationsPage(
-          profile: widget.profile,
-          store: _notifications,
-        )
+            ? NotificationsPage(profile: widget.profile, store: _notifications)
             : _selectedIndex == 4
             ? ProfilePage(
-          key: ValueKey(widget.profile.uid),
-          profile: widget.profile,
-          onLogout: () async {
-            final callback = widget.onLogout;
-            if (callback != null) {
-              await Future<void>.sync(callback);
-            }
-          },
-        )
+                key: ValueKey(widget.profile.uid),
+                profile: widget.profile,
+                onLogout: () async {
+                  final callback = widget.onLogout;
+                  if (callback != null) {
+                    await Future<void>.sync(callback);
+                  }
+                },
+              )
             : Column(
-          children: [
-            // Giữ vùng thanh trạng thái cùng màu đầu trang.
-            Container(
-              height: MediaQuery.of(context).padding.top,
-              color: AppTheme.navy,
-            ),
-            Expanded(
-              child: RefreshIndicator(
-                color: AppTheme.navy,
-                onRefresh: _loadSchedule,
-                child: SingleChildScrollView(
-                  physics: const AlwaysScrollableScrollPhysics(),
-                  child: Column(
-                    children: [
-                      HomeHeader(
-                        fullName: widget.profile.fullName,
-                      ),
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(
-                          16,
-                          8,
-                          16,
-                          24,
-                        ),
-                        child: _isAdmin
-                            ? _buildAdminContent()
-                            : _buildLiveSchedule(),
-                      ),
-                    ],
+                children: [
+                  // Giữ vùng thanh trạng thái cùng màu đầu trang.
+                  Container(
+                    height: MediaQuery.of(context).padding.top,
+                    color: AppTheme.navy,
                   ),
-                ),
+                  Expanded(
+                    child: RefreshIndicator(
+                      color: AppTheme.navy,
+                      onRefresh: _loadSchedule,
+                      child: SingleChildScrollView(
+                        physics: const AlwaysScrollableScrollPhysics(),
+                        child: Column(
+                          children: [
+                            HomeHeader(fullName: widget.profile.fullName),
+                            Padding(
+                              padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+                              child: _isAdmin
+                                  ? _buildAdminContent()
+                                  : _buildLiveSchedule(),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
               ),
-            ),
-          ],
-        ),
         bottomNavigationBar: ColoredBox(
           color: Colors.white,
           child: SafeArea(
@@ -249,9 +243,9 @@ class _HomePageState extends State<HomePage>
                 onAttendance: _isAdmin
                     ? null
                     : () {
-                  FocusManager.instance.primaryFocus?.unfocus();
-                  setState(() => _selectedIndex = 2);
-                },
+                        FocusManager.instance.primaryFocus?.unfocus();
+                        setState(() => _selectedIndex = 2);
+                      },
                 onNotifications: () {
                   FocusManager.instance.primaryFocus?.unfocus();
                   setState(() => _selectedIndex = 3);
@@ -268,18 +262,9 @@ class _HomePageState extends State<HomePage>
 
   Widget _buildAdminContent() {
     const notices = [
-      (
-      title: 'Xin nghỉ · 261IS26A01',
-      subtitle: 'Trần Hoàng Anh · 10:00',
-      ),
-      (
-      title: 'Xin nghỉ · 261IS24A01',
-      subtitle: 'Nguyễn Thu Hà · 08:45',
-      ),
-      (
-      title: 'Đã gửi thông báo đổi phòng',
-      subtitle: '261IS26A01 · 08:20',
-      ),
+      (title: 'Xin nghỉ · 261IS26A01', subtitle: 'Trần Hoàng Anh · 10:00'),
+      (title: 'Xin nghỉ · 261IS24A01', subtitle: 'Nguyễn Thu Hà · 08:45'),
+      (title: 'Đã gửi thông báo đổi phòng', subtitle: '261IS26A01 · 08:20'),
     ];
 
     return Container(
@@ -304,13 +289,8 @@ class _HomePageState extends State<HomePage>
             const SizedBox(height: 8),
             Container(
               width: double.infinity,
-              constraints: const BoxConstraints(
-                minHeight: 60,
-              ),
-              padding: const EdgeInsets.symmetric(
-                horizontal: 12,
-                vertical: 9,
-              ),
+              constraints: const BoxConstraints(minHeight: 60),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
               decoration: BoxDecoration(
                 color: const Color(0xFFEEF0F8),
                 borderRadius: BorderRadius.circular(12),
@@ -355,13 +335,11 @@ class _HomePageState extends State<HomePage>
       child: Text(
         'Chưa có dữ liệu.',
         textAlign: TextAlign.center,
-        style: AppTheme.text(
-          14,
-          color: AppTheme.muted,
-        ),
+        style: AppTheme.text(14, color: AppTheme.muted),
       ),
     );
   }
+
   final _scheduleApi = ScheduleApi();
 
   List<ScheduleSlot> _liveSlots = [];
@@ -374,9 +352,7 @@ class _HomePageState extends State<HomePage>
   int _requestNumber = 0;
 
   String _vietnamDay() {
-    final now = DateTime.now()
-        .toUtc()
-        .add(const Duration(hours: 7));
+    final now = DateTime.now().toUtc().add(const Duration(hours: 7));
 
     String two(int value) => value.toString().padLeft(2, '0');
 
@@ -387,6 +363,9 @@ class _HomePageState extends State<HomePage>
   void initState() {
     super.initState();
 
+    // AdminShell owns its notification store, observers and API loading.
+    if (_isAdmin) return;
+
     _notifications = NotificationStore(widget.profile.uid);
     _notifications.addListener(_onNotificationsChanged);
     WidgetsBinding.instance.addObserver(this);
@@ -395,27 +374,23 @@ class _HomePageState extends State<HomePage>
     _loadSchedule();
 
     // Chỉ tải lại khi sang ngày mới, không gọi API mỗi phút.
-    _dayTimer = Timer.periodic(
-      const Duration(minutes: 1),
-          (_) {
-        if (WidgetsBinding.instance.lifecycleState !=
-            AppLifecycleState.resumed) {
-          return;
-        }
+    _dayTimer = Timer.periodic(const Duration(minutes: 1), (_) {
+      if (WidgetsBinding.instance.lifecycleState != AppLifecycleState.resumed) {
+        return;
+      }
 
-        final today = _vietnamDay();
+      final today = _vietnamDay();
 
-        if (today != _lastDaySeen) {
-          _lastDaySeen = today;
-          _loadSchedule();
-        }
-      },
-    );
+      if (today != _lastDaySeen) {
+        _lastDaySeen = today;
+        _loadSchedule();
+      }
+    });
   }
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed) {
+    if (!_isAdmin && state == AppLifecycleState.resumed) {
       _lastDaySeen = _vietnamDay();
       _loadSchedule();
     }
@@ -426,8 +401,10 @@ class _HomePageState extends State<HomePage>
     _dayTimer?.cancel();
     WidgetsBinding.instance.removeObserver(this);
 
-    _notifications.removeListener(_onNotificationsChanged);
-    _notifications.dispose();
+    if (!_isAdmin) {
+      _notifications.removeListener(_onNotificationsChanged);
+      _notifications.dispose();
+    }
 
     super.dispose();
   }
@@ -465,14 +442,12 @@ class _HomePageState extends State<HomePage>
 
       setState(() {
         _loadingSchedule = false;
-        _scheduleError =
-        'Hiện tại hệ thống có lỗi. Vui lòng thử lại sau.';
+        _scheduleError = 'Hiện tại hệ thống có lỗi. Vui lòng thử lại sau.';
       });
     }
   }
-  List<ScheduleSlot> _parseSchedule(
-      Map<String, dynamic> data,
-      ) {
+
+  List<ScheduleSlot> _parseSchedule(Map<String, dynamic> data) {
     final rawShifts = data['shifts'];
 
     if (rawShifts is! List || rawShifts.length != 4) {
@@ -489,10 +464,7 @@ class _HomePageState extends State<HomePage>
       shifts.add(value);
     }
 
-    shifts.sort(
-          (a, b) => (a['shift'] as int)
-          .compareTo(b['shift'] as int),
-    );
+    shifts.sort((a, b) => (a['shift'] as int).compareTo(b['shift'] as int));
 
     const lecturerTimes = [
       '07:30–09:30',
@@ -517,9 +489,7 @@ class _HomePageState extends State<HomePage>
         throw const FormatException('Invalid lessons.');
       }
 
-      final label = _isLecturer
-          ? lecturerTimes[index]
-          : 'Ca $shift';
+      final label = _isLecturer ? lecturerTimes[index] : 'Ca $shift';
 
       if (lessons.isEmpty) {
         result.add(ScheduleSlot(label: label));
@@ -532,17 +502,11 @@ class _HomePageState extends State<HomePage>
           throw const FormatException('Invalid lesson.');
         }
 
-        final sectionCode = _requiredText(
-          value['sectionCode'],
-        );
+        final sectionCode = _requiredText(value['sectionCode']);
 
-        final courseName = _requiredText(
-          value['courseName'],
-        );
+        final courseName = _requiredText(value['courseName']);
 
-        final lecturerName = _requiredText(
-          value['lecturerName'],
-        );
+        final lecturerName = _requiredText(value['lecturerName']);
 
         final status = _requiredText(value['status']);
         final mode = _requiredText(value['deliveryMode']);
@@ -551,9 +515,7 @@ class _HomePageState extends State<HomePage>
             ? 'Học online'
             : _requiredText(value['room']);
 
-        final title = _isLecturer
-            ? sectionCode
-            : courseName;
+        final title = _isLecturer ? sectionCode : courseName;
 
         final subtitle = _isLecturer
             ? '$courseName · $room'
@@ -562,9 +524,7 @@ class _HomePageState extends State<HomePage>
         result.add(
           ScheduleSlot(
             label: label,
-            title: status == 'cancelled'
-                ? '[Đã hủy] $title'
-                : title,
+            title: status == 'cancelled' ? '[Đã hủy] $title' : title,
             subtitle: subtitle,
           ),
         );
@@ -581,15 +541,12 @@ class _HomePageState extends State<HomePage>
 
     return value;
   }
+
   Widget _buildLiveSchedule() {
     if (_loadingSchedule && _liveSlots.isEmpty) {
       return const Padding(
         padding: EdgeInsets.symmetric(vertical: 40),
-        child: Center(
-          child: CircularProgressIndicator(
-            color: AppTheme.navy,
-          ),
-        ),
+        child: Center(child: CircularProgressIndicator(color: AppTheme.navy)),
       );
     }
 
@@ -606,10 +563,7 @@ class _HomePageState extends State<HomePage>
             Text(
               _scheduleError!,
               textAlign: TextAlign.center,
-              style: AppTheme.text(
-                14,
-                color: AppTheme.muted,
-              ),
+              style: AppTheme.text(14, color: AppTheme.muted),
             ),
             const SizedBox(height: 12),
             TextButton(
@@ -638,9 +592,7 @@ class _HomePageState extends State<HomePage>
           const SizedBox(height: 8),
         ],
         TodayScheduleCard(
-          title: _isLecturer
-              ? 'Lịch giảng dạy hôm nay'
-              : 'Lịch học hôm nay',
+          title: _isLecturer ? 'Lịch giảng dạy hôm nay' : 'Lịch học hôm nay',
           labelWidth: _isLecturer ? 78 : 28,
           slots: _liveSlots,
         ),

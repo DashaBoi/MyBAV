@@ -63,7 +63,8 @@ class _AttendanceLinkPanelState extends State<AttendanceLinkPanel> with WidgetsB
         s=await _api.open(widget.lessonId);
       }
       if(mounted&&version==_version)setState((){_session=s;_loading=false;_error=null;});
-    }catch(e){if(mounted&&version==_version)setState((){
+    }catch(e){if(mounted&&version==_version)setState(()
+    {
       _loading=false;_error=e is AttendanceApiException?e.message:attendanceErrorMessage;
     });}
     finally{_refreshing=false;}
@@ -120,11 +121,11 @@ class _AttendanceLinkPanelState extends State<AttendanceLinkPanel> with WidgetsB
           Text('Mã số: ${s!.formattedCode}',textAlign:TextAlign.center,style:AppTheme.text(22,color:AppTheme.navy,weight:FontWeight.w700)),
           const SizedBox(height:12),
           SizedBox(height:44,child:FilledButton(onPressed:_busy?null:()async{
-            try {await Share.share('${widget.title}\n$url\nMã số: ${s!.formattedCode}',subject:'MyBAV · Điểm danh');}
+            try {await Share.share('${widget.title}\n$url\nMã số: ${s.formattedCode}',subject:'MyBAV · Điểm danh');}
             catch(_){if(mounted)_message('Chưa mở được chia sẻ. Bạn có thể sao chép link.');}
           },style:_primaryStyle(),child:Text('Chia sẻ link',style:AppTheme.text(14,color:AppTheme.navy,weight:FontWeight.w700)))),
           const SizedBox(height:4),
-          Row(children:[Expanded(child:Text('${s!.checkedIn}/${s!.total} đã điểm danh',style:AppTheme.text(11,color:AppTheme.muted))),
+          Row(children:[Expanded(child:Text('${s.checkedIn}/${s.total} đã điểm danh',style:AppTheme.text(11,color:AppTheme.muted))),
             TextButton(onPressed:_busy?null:_closeSession,child:Text('Kết thúc phiên',style:AppTheme.text(11,color:AppTheme.navy,weight:FontWeight.w700)))]),
         ],
         if(!_loading&&!visible&&_error==null)...[
