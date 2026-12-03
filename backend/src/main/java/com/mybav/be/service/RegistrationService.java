@@ -96,7 +96,7 @@ public class RegistrationService {
      output.add(new Section(section.getId(),text(section,"sectionCode"),cid,nonempty(text(course,"courseCode"),cid),
        nonempty(text(course,"name"),cid),nonempty(text(course,"nameEn"),text(req,"nameEn")),credits(s,cid),
        nonempty(text(req,"requirementType"),"required"),rounds(section.get("teachingRounds")),teacherDoc==null?"":text(teacherDoc,"fullName"),
-       staff==null?"":text(staff,"department"),staff==null?"":text(staff,"publicEmail"),text(course,"description"),text(course,"descriptionEn"),count,capacity(s,section,now),
+       DisplayLanguage.field(staff,"department","departmentEn"),staff==null?"":text(staff,"publicEmail"),text(course,"description"),text(course,"descriptionEn"),count,capacity(s,section,now),
        s.lessons().getOrDefault(section.getId(),List.of()),mine==null?"":mine.getId(),status,response,block,block.isEmpty(),
        mine!=null&&canWithdraw(s,mine,now),mine!=null&&"trial".equals(status)&&"pending".equals(response)&&s.policy().feedback().contains(now)));
    }

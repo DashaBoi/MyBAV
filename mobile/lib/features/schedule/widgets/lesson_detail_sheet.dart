@@ -1,3 +1,4 @@
+import 'package:mybav/core/localization/app_language.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mybav/app/app_theme.dart';
 
@@ -35,7 +36,7 @@ Future<void> showLessonDetail(
       lessonId: lesson.id,
       title: lesson.courseName,
       subtitle:
-          '${lesson.sectionCode} · ${shortDate(day.date)}/${day.date.year} · Ca ${lesson.shift}',
+          '${lesson.sectionCode} · ${shortDate(day.date)}/${day.date.year} · ${AppLanguage.tr('Ca', 'Period')} ${lesson.shift}',
     );
   }
 }
@@ -294,7 +295,7 @@ class _LessonDetailState extends State<_LessonDetail> {
             if (cancelled) ...[
               const SizedBox(height: 12),
               if (_loading)
-                const Center(child: CircularProgressIndicator())
+                Center(child: CircularProgressIndicator())
               else if (_error == null)
                 _lessonCard(
                   tr('Đã cập nhật', 'Updated schedule'),
@@ -356,7 +357,7 @@ class _LessonDetailState extends State<_LessonDetail> {
               ),
             ],
             if (_loading && !cancelled)
-              const Padding(
+              Padding(
                 padding: EdgeInsets.all(8),
                 child: LinearProgressIndicator(),
               ),

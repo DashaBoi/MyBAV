@@ -1,3 +1,4 @@
+import 'package:mybav/core/localization/app_language.dart';
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
@@ -6,11 +7,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import '../../../app/app_theme.dart';
 
 class HomeHeader extends StatefulWidget {
-  const HomeHeader({
-    super.key,
-    required this.fullName,
-    this.onSearch,
-  });
+  const HomeHeader({super.key, required this.fullName, this.onSearch});
 
   final String fullName;
   final VoidCallback? onSearch;
@@ -49,25 +46,20 @@ class _HomeHeaderState extends State<HomeHeader> {
 
     if (words.isEmpty) return '?';
 
-    final selected = words.length > 1
-        ? words.sublist(words.length - 2)
-        : words;
+    final selected = words.length > 1 ? words.sublist(words.length - 2) : words;
 
-    return selected
-        .map((word) => word.characters.first)
-        .join()
-        .toUpperCase();
+    return selected.map((word) => word.characters.first).join().toUpperCase();
   }
 
   String get _dateLabel {
-    const weekdays = [
-      'Thứ Hai',
-      'Thứ Ba',
-      'Thứ Tư',
-      'Thứ Năm',
-      'Thứ Sáu',
-      'Thứ Bảy',
-      'Chủ Nhật',
+    final weekdays = [
+      AppLanguage.tr('Thứ Hai', 'Monday'),
+      AppLanguage.tr('Thứ Ba', 'Tuesday'),
+      AppLanguage.tr('Thứ Tư', 'Wednesday'),
+      AppLanguage.tr('Thứ Năm', 'Thursday'),
+      AppLanguage.tr('Thứ Sáu', 'Friday'),
+      AppLanguage.tr('Thứ Bảy', 'Saturday'),
+      AppLanguage.tr('Chủ Nhật', 'Sunday'),
     ];
 
     String two(int value) => value.toString().padLeft(2, '0');
@@ -98,13 +90,10 @@ class _HomeHeaderState extends State<HomeHeader> {
                 ),
                 clipBehavior: Clip.antiAlias,
                 padding: const EdgeInsets.fromLTRB(4, 2, 4, 0),
-                child: Image.asset(
-                  'assets/home/logo.png',
-                  fit: BoxFit.contain,
-                ),
+                child: Image.asset('assets/home/logo.png', fit: BoxFit.contain),
               ),
               IconButton(
-                tooltip: 'Tìm kiếm',
+                tooltip: AppLanguage.tr('Tìm kiếm', 'Search'),
                 onPressed: widget.onSearch,
                 icon: SvgPicture.asset(
                   'assets/home/search.svg',
@@ -140,7 +129,7 @@ class _HomeHeaderState extends State<HomeHeader> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Xin chào,',
+                      AppLanguage.tr('Xin chào,', 'Hello,'),
                       style: AppTheme.text(
                         14,
                         weight: FontWeight.w400,

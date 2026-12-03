@@ -1,3 +1,5 @@
+import 'package:mybav/core/localization/localized_value.dart';
+
 class CurriculumProgress {
   final String curriculumId,
       curriculumName,
@@ -10,9 +12,9 @@ class CurriculumProgress {
   CurriculumProgress(Map<String, dynamic> j)
     : curriculumId = j['curriculumId'] as String? ?? '',
       curriculumName = j['curriculumName'] as String? ?? '',
-      curriculumNameEn = j['curriculumNameEn'] as String? ?? '',
+      curriculumNameEn = translatedValue(j, 'curriculumName'),
       department = j['department'] as String? ?? '',
-      departmentEn = j['departmentEn'] as String? ?? '',
+      departmentEn = translatedValue(j, 'department'),
       currentTermId = j['currentTermId'] as String? ?? '',
       completedCredits = (j['completedCredits'] as num?)?.toInt() ?? 0,
       requiredCredits = (j['requiredCredits'] as num?)?.toInt() ?? 0,
@@ -47,7 +49,7 @@ class ProgressGroup {
     : id = j['id'] as String,
       requirementType = j['requirementType'] as String,
       name = j['name'] as String? ?? '',
-      nameEn = j['nameEn'] as String? ?? '',
+      nameEn = translatedValue(j, 'name'),
       completedCredits = (j['completedCredits'] as num).toInt(),
       requiredCredits = (j['requiredCredits'] as num).toInt(),
       courses = (j['courses'] as List)
@@ -66,10 +68,10 @@ class ProgressCourse {
   ProgressCourse(Map<String, dynamic> j)
     : courseId = j['courseId'] as String,
       name = j['name'] as String,
-      nameEn = j['nameEn'] as String? ?? j['name'] as String,
+      nameEn = translatedValue(j, 'name'),
       status = j['status'] as String,
       department = j['department'] as String? ?? '',
-      departmentEn = j['departmentEn'] as String? ?? '',
+      departmentEn = translatedValue(j, 'department'),
       letterGrade = j['letterGrade'] as String?,
       credits = (j['credits'] as num).toInt(),
       lecturePeriods = (j['lecturePeriods'] as num?)?.toInt(),
@@ -90,6 +92,6 @@ class ProgressDependency {
   ProgressDependency(Map<String, dynamic> j)
     : courseId = j['courseId'] as String,
       name = j['name'] as String,
-      nameEn = j['nameEn'] as String? ?? j['name'] as String,
+      nameEn = translatedValue(j, 'name'),
       passed = j['passed'] == true;
 }

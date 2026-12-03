@@ -1,3 +1,4 @@
+import 'package:mybav/core/localization/app_language.dart';
 import 'dart:convert';
 
 import 'package:firebase_auth/firebase_auth.dart' show FirebaseAuth;
@@ -54,10 +55,11 @@ class TeachingLeaveApi {
   }) async {
     final user = FirebaseAuth.instance.currentUser;
     if (_owner.isEmpty || user?.uid != _owner)
-      throw const TeachingLeaveException('ACCESS_DENIED');
+      throw TeachingLeaveException('ACCESS_DENIED');
     final token = await user!.getIdToken();
-    if (token == null) throw const TeachingLeaveException('ACCESS_DENIED');
+    if (token == null) throw TeachingLeaveException('ACCESS_DENIED');
     final headers = {
+      'Accept-Language': AppLanguage.code,
       'Authorization': 'Bearer $token',
       'Accept': 'application/json',
       'Content-Type': 'application/json; charset=UTF-8',
@@ -69,14 +71,14 @@ class TeachingLeaveApi {
                 : http.post(uri, headers: headers, body: jsonEncode(body)))
             .timeout(const Duration(seconds: 45));
     if (FirebaseAuth.instance.currentUser?.uid != _owner)
-      throw const TeachingLeaveException('ACCESS_DENIED');
+      throw TeachingLeaveException('ACCESS_DENIED');
     Map<String, dynamic> result;
     try {
       result = Map<String, dynamic>.from(
         jsonDecode(utf8.decode(response.bodyBytes)) as Map,
       );
     } catch (_) {
-      throw const TeachingLeaveException('SYSTEM_ERROR');
+      throw TeachingLeaveException('SYSTEM_ERROR');
     }
     if (response.statusCode != 200)
       throw TeachingLeaveException(result['code'] as String? ?? 'SYSTEM_ERROR');

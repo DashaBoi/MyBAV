@@ -11,11 +11,7 @@ class AuthIcon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SvgPicture.asset(
-      'assets/auth/$name.svg',
-      width: size,
-      height: size,
-    );
+    return SvgPicture.asset('assets/auth/$name.svg', width: size, height: size);
   }
 }
 
@@ -33,10 +29,7 @@ class AuthLogo extends StatelessWidget {
           color: Colors.white,
           borderRadius: BorderRadius.circular(20),
         ),
-        child: Image.asset(
-          'assets/auth/bav_logo.png',
-          fit: BoxFit.contain,
-        ),
+        child: Image.asset('assets/auth/bav_logo.png', fit: BoxFit.contain),
       ),
     );
   }
@@ -46,11 +39,7 @@ class AuthHeading extends StatelessWidget {
   final String title;
   final String subtitle;
 
-  const AuthHeading({
-    super.key,
-    required this.title,
-    required this.subtitle,
-  });
+  const AuthHeading({super.key, required this.title, required this.subtitle});
 
   @override
   Widget build(BuildContext context) {
@@ -59,11 +48,7 @@ class AuthHeading extends StatelessWidget {
         Text(
           title,
           textAlign: TextAlign.center,
-          style: AppTheme.text(
-            22,
-            weight: FontWeight.w700,
-            height: 28 / 22,
-          ),
+          style: AppTheme.text(22, weight: FontWeight.w700, height: 28 / 22),
         ),
         const SizedBox(height: 7),
         Padding(
@@ -99,8 +84,7 @@ class AuthPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final keyboardOpen =
-        MediaQuery.of(context).viewInsets.bottom > 0;
+    final keyboardOpen = MediaQuery.of(context).viewInsets.bottom > 0;
 
     return Scaffold(
       backgroundColor: backgroundColor,
@@ -110,12 +94,7 @@ class AuthPage extends StatelessWidget {
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 440),
             child: Padding(
-              padding: EdgeInsets.fromLTRB(
-                16,
-                keyboardOpen ? 12 : 28,
-                16,
-                12,
-              ),
+              padding: EdgeInsets.fromLTRB(16, keyboardOpen ? 12 : 28, 16, 12),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
@@ -127,12 +106,10 @@ class AuthPage extends StatelessWidget {
                               ? const ClampingScrollPhysics()
                               : const NeverScrollableScrollPhysics(),
                           keyboardDismissBehavior:
-                          ScrollViewKeyboardDismissBehavior.manual,
+                              ScrollViewKeyboardDismissBehavior.manual,
                           child: SizedBox(
                             width: constraints.maxWidth,
-                            height: keyboardOpen
-                                ? null
-                                : constraints.maxHeight,
+                            height: keyboardOpen ? null : constraints.maxHeight,
                             child: FittedBox(
                               fit: BoxFit.scaleDown,
                               alignment: Alignment.topCenter,
@@ -141,7 +118,7 @@ class AuthPage extends StatelessWidget {
                                 child: Column(
                                   mainAxisSize: MainAxisSize.min,
                                   crossAxisAlignment:
-                                  CrossAxisAlignment.stretch,
+                                      CrossAxisAlignment.stretch,
                                   children: children,
                                 ),
                               ),
@@ -169,28 +146,25 @@ class AuthPage extends StatelessWidget {
                       ),
                       child: loading
                           ? const SizedBox(
-                        width: 22,
-                        height: 22,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2,
-                          color: AppTheme.navy,
-                        ),
-                      )
+                              width: 22,
+                              height: 22,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                color: AppTheme.navy,
+                              ),
+                            )
                           : Text(
-                        buttonLabel,
-                        style: AppTheme.text(
-                          16,
-                          color: AppTheme.navy,
-                          weight: FontWeight.w700,
-                        ),
-                      ),
+                              buttonLabel,
+                              style: AppTheme.text(
+                                16,
+                                color: AppTheme.navy,
+                                weight: FontWeight.w700,
+                              ),
+                            ),
                     ),
                   ),
                   const SizedBox(height: 4),
-                  SizedBox(
-                    height: 34,
-                    child: Center(child: bottom),
-                  ),
+                  SizedBox(height: 34, child: Center(child: bottom)),
                 ],
               ),
             ),
@@ -265,11 +239,7 @@ class AuthField extends StatelessWidget {
       children: [
         Text(
           label,
-          style: AppTheme.text(
-            12,
-            weight: FontWeight.w600,
-            height: 15 / 12,
-          ),
+          style: AppTheme.text(12, weight: FontWeight.w600, height: 15 / 12),
         ),
         const SizedBox(height: 5),
         Container(
@@ -304,8 +274,7 @@ class AuthField extends StatelessWidget {
                       weight: FontWeight.w400,
                     ),
                     isDense: true,
-                    contentPadding:
-                    const EdgeInsets.symmetric(horizontal: 14),
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 14),
                     border: InputBorder.none,
                     enabledBorder: InputBorder.none,
                     focusedBorder: InputBorder.none,
@@ -313,11 +282,7 @@ class AuthField extends StatelessWidget {
                   ),
                 ),
               ),
-              SizedBox(
-                width: 44,
-                height: 44,
-                child: Center(child: trailing),
-              ),
+              SizedBox(width: 44, height: 44, child: Center(child: trailing)),
             ],
           ),
         ),
@@ -347,9 +312,7 @@ class AuthError extends StatelessWidget {
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(compact ? 8 : 12),
-          border: compact
-              ? null
-              : Border.all(color: AppTheme.error, width: 2),
+          border: compact ? null : Border.all(color: AppTheme.error, width: 2),
         ),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,

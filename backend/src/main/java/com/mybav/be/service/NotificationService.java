@@ -46,8 +46,13 @@ public class NotificationService {
         if(unread)q=q.whereEqualTo("readAt",null);
         return q.orderBy("createdAt",Query.Direction.DESCENDING).orderBy(FieldPath.documentId(),Query.Direction.DESCENDING);
     }
+    private static String noticeText(DocumentSnapshot content, String field) {
+        String key = field + (DisplayLanguage.english() ? "En" : "Vi");
+        String translated = s(content, key);
+        return translated.isBlank() ? s(content, field) : translated;
+    }
     private Item item(DocumentSnapshot inbox,DocumentSnapshot content){
-        return new Item(inbox.getId(),content.getId(),s(content,"title"),s(content,"summary"),s(content,"type"),category(s(content,"type")),
+        return new Item(inbox.getId(),content.getId(),noticeText(content,"title"),noticeText(content,"summary"),s(content,"type"),category(s(content,"type")),
             s(content,"source"),iso(inbox.getTimestamp("createdAt")),iso(inbox.getTimestamp("readAt")));
     }
     public Page list(UserResponse user,String group,boolean unread,String cursor){
@@ -78,14 +83,14 @@ public class NotificationService {
     private List<Attachment> attachments(DocumentSnapshot content){
         List<Attachment> result=new ArrayList<>();
         if(content.get("attachments") instanceof List<?> list)for(Object object:list)if(object instanceof Map<?,?> a){
-            String url=Objects.toString(a.get("url"),"");if(https(url))result.add(new Attachment(Objects.toString(a.get("name"),"Tệp đính kèm"),url,Objects.toString(a.get("mimeType"),"application/octet-stream")));
+            String url=Objects.toString(a.get("url"),"");if(https(url))result.add(new Attachment(Objects.toString(a.get("name"),DisplayLanguage.english()?"Attachment":"Tệp đính kèm"),url,Objects.toString(a.get("mimeType"),"application/octet-stream")));
         }
         return result;
     }
     public Detail detail(UserResponse user,String inboxId){
         var row=own(user,inboxId);var content=repo.await(db.collection("notifications").document(s(row,"notificationId")).get());
         if(!content.exists())throw reject(HttpStatus.NOT_FOUND,"Thông báo không còn tồn tại.");
-        return new Detail(item(row,content),clean(s(content,"content")),attachments(content),target(user,content));
+        return new Detail(item(row,content),clean(noticeText(content,"content")),attachments(content),target(user,content));
     }
     private LessonTarget target(UserResponse user,DocumentSnapshot content){
         if(!"lesson".equals(s(content,"targetType"))||s(content,"targetId").isBlank())return null;
@@ -101,7 +106,7 @@ public class NotificationService {
         var teacher=repo.await(db.collection("users").document(s(l,"lecturerId")).get());
         List<Integer> rounds=new ArrayList<>();if(section.get("teachingRounds") instanceof List<?> a)for(Object n:a)if(n instanceof Number v)rounds.add(v.intValue());
         return new LessonTarget(l.getId(),s(l,"termId"),rounds,s(l,"lessonDate"),((Number)l.get("shift")).intValue(),s(section,"sectionCode"),
-            course.exists()?s(course,"name"):"",teacher.exists()?s(teacher,"fullName"):"","online".equals(s(l,"deliveryMode"))?"Học online":s(l,"room"),s(l,"status"),s(l,"note"));
+            course.exists()?DisplayLanguage.field(course,"name","nameEn"):"",teacher.exists()?s(teacher,"fullName"):"","online".equals(s(l,"deliveryMode"))?(DisplayLanguage.english()?"Online":"Học online"):s(l,"room"),s(l,"status"),s(l,"note"));
     }
     public void read(UserResponse user,String inboxId){
         id(inboxId);var ref=db.collection("user_notifications").document(inboxId);

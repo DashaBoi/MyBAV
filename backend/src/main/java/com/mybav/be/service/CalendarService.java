@@ -142,7 +142,7 @@ public class CalendarService {
             String day = text(l, "lessonDate");
             if (!grouped.containsKey(day)) throw new IllegalStateException("Invalid lesson date");
             grouped.get(day).add(new Lesson(l.getId(), section.getId(), text(section, "sectionCode"),
-                    text(course, "courseCode"), text(course, "name"), text(lecturer, "fullName"),
+                    text(course, "courseCode"), DisplayLanguage.field(course, "name", "nameEn"), text(lecturer, "fullName"),
                     shift, room, mode, status, l.getString("replacesLessonId"),
                     l.getString("changeReason"), l.getString("note")));
         }

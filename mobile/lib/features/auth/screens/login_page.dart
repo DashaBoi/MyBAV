@@ -109,9 +109,7 @@ class _LoginPageState extends State<LoginPage> {
       loading: _loading,
       onPressed: _login,
       bottom: TextButton(
-        onPressed: _loading
-            ? null
-            : () => Navigator.of(context).pop(),
+        onPressed: _loading ? null : () => Navigator.of(context).pop(),
         style: TextButton.styleFrom(
           foregroundColor: Colors.white,
           padding: EdgeInsets.zero,
@@ -119,10 +117,7 @@ class _LoginPageState extends State<LoginPage> {
         ),
         child: Text(
           'Quay lại',
-          style: AppTheme.text(
-            14,
-            weight: FontWeight.w600,
-          ).copyWith(
+          style: AppTheme.text(14, weight: FontWeight.w600).copyWith(
             color: Colors.white,
             decoration: TextDecoration.underline,
             decorationColor: Colors.white,
@@ -168,10 +163,10 @@ class _LoginPageState extends State<LoginPage> {
                   icon: _hidden
                       ? const AuthIcon('lock')
                       : const Icon(
-                    Icons.visibility_outlined,
-                    size: 22,
-                    color: AppTheme.navy,
-                  ),
+                          Icons.visibility_outlined,
+                          size: 22,
+                          color: AppTheme.navy,
+                        ),
                 ),
               ),
               const SizedBox(height: 8),
@@ -181,28 +176,29 @@ class _LoginPageState extends State<LoginPage> {
                   onPressed: _loading
                       ? null
                       : () {
-                    Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (_) => ForgotPasswordPage(
-                          initialEmail: _email.text.trim(),
-                        ),
-                      ),
-                    );
-                  },
+                          Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder: (_) => ForgotPasswordPage(
+                                initialEmail: _email.text.trim(),
+                              ),
+                            ),
+                          );
+                        },
                   style: TextButton.styleFrom(
                     padding: EdgeInsets.zero,
                     minimumSize: const Size(0, 32),
                   ),
                   child: Text(
                     'Quên mật khẩu?',
-                    style: AppTheme.text(
-                      13,
-                      color: AppTheme.yellow,
-                      weight: FontWeight.w600,
-                    ).copyWith(
-                      decoration: TextDecoration.underline,
-                      decorationColor: AppTheme.yellow,
-                    ),
+                    style:
+                        AppTheme.text(
+                          13,
+                          color: AppTheme.yellow,
+                          weight: FontWeight.w600,
+                        ).copyWith(
+                          decoration: TextDecoration.underline,
+                          decorationColor: AppTheme.yellow,
+                        ),
                   ),
                 ),
               ),

@@ -8,10 +8,7 @@ import 'login_page.dart';
 class RoleSelectionPage extends StatefulWidget {
   final ValueChanged<AppUser> onAuthenticated;
 
-  const RoleSelectionPage({
-    super.key,
-    required this.onAuthenticated,
-  });
+  const RoleSelectionPage({super.key, required this.onAuthenticated});
 
   @override
   State<RoleSelectionPage> createState() => _RoleSelectionPageState();
@@ -55,9 +52,7 @@ class _RoleSelectionPageState extends State<RoleSelectionPage> {
                     color: AppTheme.pale,
                     borderRadius: BorderRadius.circular(16),
                   ),
-                  child: Center(
-                    child: AuthIcon(icon, size: 30),
-                  ),
+                  child: Center(child: AuthIcon(icon, size: 30)),
                 ),
                 const SizedBox(width: 16),
                 Expanded(
@@ -78,15 +73,10 @@ class _RoleSelectionPageState extends State<RoleSelectionPage> {
                     color: selected ? AppTheme.yellow : null,
                     border: selected
                         ? null
-                        : Border.all(
-                      color: const Color(0xFFDCDCE2),
-                      width: 2,
-                    ),
+                        : Border.all(color: const Color(0xFFDCDCE2), width: 2),
                   ),
                   child: selected
-                      ? const Center(
-                    child: AuthIcon('selected', size: 14),
-                  )
+                      ? const Center(child: AuthIcon('selected', size: 14))
                       : null,
                 ),
               ],
@@ -119,17 +109,9 @@ class _RoleSelectionPageState extends State<RoleSelectionPage> {
           subtitle: 'Bạn sử dụng ứng dụng với tư cách nào?',
         ),
         const SizedBox(height: 32),
-        _roleCard(
-          group: 'student',
-          title: 'Sinh viên',
-          icon: 'student',
-        ),
+        _roleCard(group: 'student', title: 'Sinh viên', icon: 'student'),
         const SizedBox(height: 16),
-        _roleCard(
-          group: 'staff',
-          title: 'Giáo viên',
-          icon: 'teacher',
-        ),
+        _roleCard(group: 'staff', title: 'Giáo viên', icon: 'teacher'),
       ],
     );
   }

@@ -1,3 +1,5 @@
+import 'package:mybav/core/localization/localized_value.dart';
+
 class LecturerCard {
   final String uid,
       fullName,
@@ -12,9 +14,9 @@ class LecturerCard {
       fullName = j['fullName'] as String,
       avatarUrl = j['avatarUrl'] as String? ?? '',
       department = j['department'] as String? ?? '',
-      departmentEn = j['departmentEn'] as String? ?? '',
+      departmentEn = translatedValue(j, 'department'),
       position = j['position'] as String? ?? '',
-      positionEn = j['positionEn'] as String? ?? '',
+      positionEn = translatedValue(j, 'position'),
       updatedAt = DateTime.tryParse(j['updatedAt'] as String? ?? '');
 }
 
@@ -25,7 +27,7 @@ class LecturerCourse {
     : courseId = j['courseId'] as String,
       courseCode = j['courseCode'] as String,
       name = j['name'] as String,
-      nameEn = j['nameEn'] as String? ?? '',
+      nameEn = translatedValue(j, 'name'),
       credits = (j['credits'] as num).toInt();
 }
 
@@ -33,11 +35,11 @@ class LecturerQualification {
   final String abbreviation, abbreviationEn, degree, degreeEn, field, fieldEn;
   LecturerQualification(Map<String, dynamic> j)
     : abbreviation = j['abbreviation'] as String? ?? '',
-      abbreviationEn = j['abbreviationEn'] as String? ?? '',
+      abbreviationEn = translatedValue(j, 'abbreviation'),
       degree = j['degree'] as String? ?? '',
-      degreeEn = j['degreeEn'] as String? ?? '',
+      degreeEn = translatedValue(j, 'degree'),
       field = j['field'] as String? ?? '',
-      fieldEn = j['fieldEn'] as String? ?? '';
+      fieldEn = translatedValue(j, 'field');
 }
 
 class LecturerDetail {
@@ -57,14 +59,14 @@ class LecturerDetail {
   LecturerDetail(Map<String, dynamic> j)
     : profile = LecturerCard(Map<String, dynamic>.from(j['profile'] as Map)),
       bio = j['bio'] as String? ?? '',
-      bioEn = j['bioEn'] as String? ?? '',
+      bioEn = translatedValue(j, 'bio'),
       academicTitle = j['academicTitle'] as String? ?? '',
-      academicTitleEn = j['academicTitleEn'] as String? ?? '',
+      academicTitleEn = translatedValue(j, 'academicTitle'),
       researchUrl = j['researchUrl'] as String? ?? '',
       publicEmail = j['publicEmail'] as String? ?? '',
       publicPhoneNumber = j['publicPhoneNumber'] as String? ?? '',
       office = j['office'] as String? ?? '',
-      officeEn = j['officeEn'] as String? ?? '',
+      officeEn = translatedValue(j, 'office'),
       courses = (j['courses'] as List? ?? [])
           .map((v) => LecturerCourse(Map<String, dynamic>.from(v as Map)))
           .toList(),

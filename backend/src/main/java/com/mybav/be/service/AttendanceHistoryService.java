@@ -63,7 +63,7 @@ public class AttendanceHistoryService {
             for(var p:profiles.values())if(!s(p,"cohortClassCode").isBlank())classes.add(s(p,"cohortClassCode"));
             var term=terms.get(s(section,"termId")); String label="";
             if(term!=null){String semester=s(term,"semester");label=s(term,"academicYear")+" · "+("3".equals(semester)?"Học kỳ hè":"Học kỳ "+semester);}
-            result.add(new Section(section.getId(),s(section,"sectionCode"),val(courses,s(section,"courseId"),"name"),String.join(", ",classes),label));
+            result.add(new Section(section.getId(),s(section,"sectionCode"),DisplayLanguage.field(courses.get(s(section,"courseId")),"name","nameEn"),String.join(", ",classes),label));
         }
         result.sort(Comparator.comparing(Section::sectionCode));return result;
     }
@@ -122,7 +122,7 @@ public class AttendanceHistoryService {
         students.sort(Comparator.comparing(Student::studentCode));
         var section=repo.await(ref("class_sections",s(l,"sectionId")).get());
         var course=repo.await(ref("courses",s(section,"courseId")).get());
-        return new Roster(lessonId,s(course,"name"),date(l).toString(),shift(l),students,revision(l,data),started(l),confirmed(data));
+        return new Roster(lessonId,DisplayLanguage.field(course,"name","nameEn"),date(l).toString(),shift(l),students,revision(l,data),started(l),confirmed(data));
     }
     public Roster confirm(UserResponse u,String lessonId,Confirm request){
         lecturer(u);ref("lessons",lessonId);

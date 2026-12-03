@@ -1,13 +1,10 @@
+import 'package:mybav/core/localization/app_language.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/app_theme.dart';
 
 class ScheduleSlot {
-  const ScheduleSlot({
-    required this.label,
-    this.title,
-    this.subtitle,
-  });
+  const ScheduleSlot({required this.label, this.title, this.subtitle});
 
   final String label;
   final String? title;
@@ -32,7 +29,7 @@ class TodayScheduleCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(16),
+      padding: EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(16),
@@ -49,7 +46,7 @@ class TodayScheduleCard extends StatelessWidget {
               height: 1.3,
             ),
           ),
-          const SizedBox(height: 8),
+          SizedBox(height: 8),
           for (var index = 0; index < slots.length; index++) ...[
             if (index > 0) const SizedBox(height: 8),
             _buildSlot(slots[index]),
@@ -60,20 +57,13 @@ class TodayScheduleCard extends StatelessWidget {
   }
 
   Widget _buildSlot(ScheduleSlot slot) {
-    const muted = Color(0xFF5A5E8C);
+    final muted = Color(0xFF5A5E8C);
 
     return Container(
-      constraints: BoxConstraints(
-        minHeight: slot.isEmpty ? 44 : 52,
-      ),
-      padding: const EdgeInsets.symmetric(
-        horizontal: 12,
-        vertical: 10,
-      ),
+      constraints: BoxConstraints(minHeight: slot.isEmpty ? 44 : 52),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       decoration: BoxDecoration(
-        color: slot.isEmpty
-            ? const Color(0xFFEEF0F8)
-            : AppTheme.navy,
+        color: slot.isEmpty ? const Color(0xFFEEF0F8) : AppTheme.navy,
         borderRadius: BorderRadius.circular(10),
       ),
       child: Row(
@@ -90,9 +80,7 @@ class TodayScheduleCard extends StatelessWidget {
                 style: AppTheme.text(
                   12,
                   color: slot.isEmpty ? muted : AppTheme.yellow,
-                  weight: slot.isEmpty
-                      ? FontWeight.w600
-                      : FontWeight.w700,
+                  weight: slot.isEmpty ? FontWeight.w600 : FontWeight.w700,
                   height: 1.3,
                 ),
               ),
@@ -102,38 +90,38 @@ class TodayScheduleCard extends StatelessWidget {
           Expanded(
             child: slot.isEmpty
                 ? Text(
-              'Trống',
-              style: AppTheme.text(
-                12,
-                color: muted,
-                weight: FontWeight.w400,
-              ),
-            )
-                : Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  slot.title!,
-                  style: AppTheme.text(
-                    12,
-                    weight: FontWeight.w700,
-                    height: 1.3,
-                  ),
-                ),
-                if (slot.subtitle != null) ...[
-                  const SizedBox(height: 2),
-                  Text(
-                    slot.subtitle!,
+                    AppLanguage.tr('Trống', 'Free'),
                     style: AppTheme.text(
-                      11,
-                      color: const Color(0xFFDADBF0),
+                      12,
+                      color: muted,
                       weight: FontWeight.w400,
-                      height: 1.3,
                     ),
+                  )
+                : Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        slot.title!,
+                        style: AppTheme.text(
+                          12,
+                          weight: FontWeight.w700,
+                          height: 1.3,
+                        ),
+                      ),
+                      if (slot.subtitle != null) ...[
+                        const SizedBox(height: 2),
+                        Text(
+                          slot.subtitle!,
+                          style: AppTheme.text(
+                            11,
+                            color: const Color(0xFFDADBF0),
+                            weight: FontWeight.w400,
+                            height: 1.3,
+                          ),
+                        ),
+                      ],
+                    ],
                   ),
-                ],
-              ],
-            ),
           ),
         ],
       ),

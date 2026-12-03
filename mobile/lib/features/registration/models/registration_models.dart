@@ -1,3 +1,5 @@
+import 'package:mybav/core/localization/localized_value.dart';
+
 class RegistrationTerm {
   final String id, name, academicYear;
   final int semester;
@@ -71,13 +73,13 @@ class RegistrationSection {
       courseId = j['courseId'] as String,
       courseCode = j['courseCode'] as String,
       courseName = j['courseName'] as String,
-      courseNameEn = j['courseNameEn'] as String? ?? '',
+      courseNameEn = translatedValue(j, 'courseName'),
       requirementType = j['requirementType'] as String,
       lecturerName = j['lecturerName'] as String? ?? '',
       department = j['department'] as String? ?? '',
       publicEmail = j['publicEmail'] as String? ?? '',
       description = j['description'] as String? ?? '',
-      descriptionEn = j['descriptionEn'] as String? ?? '',
+      descriptionEn = translatedValue(j, 'description'),
       enrollmentId = j['enrollmentId'] as String? ?? '',
       enrollmentStatus = j['enrollmentStatus'] as String? ?? '',
       continuationResponse = j['continuationResponse'] as String? ?? '',

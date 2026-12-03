@@ -9,10 +9,7 @@ import '../widgets/auth_widgets.dart';
 class ForgotPasswordPage extends StatefulWidget {
   final String initialEmail;
 
-  const ForgotPasswordPage({
-    super.key,
-    this.initialEmail = '',
-  });
+  const ForgotPasswordPage({super.key, this.initialEmail = ''});
 
   @override
   State<ForgotPasswordPage> createState() => _ForgotPasswordPageState();
@@ -116,7 +113,8 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
         const SizedBox(height: 87),
         const AuthHeading(
           title: 'Quên mật khẩu',
-          subtitle: 'Nhập email của bạn, bạn sẽ nhận được link '
+          subtitle:
+              'Nhập email của bạn, bạn sẽ nhận được link '
               'xác nhận qua email để đặt lại mật khẩu.',
         ),
         const SizedBox(height: 56),

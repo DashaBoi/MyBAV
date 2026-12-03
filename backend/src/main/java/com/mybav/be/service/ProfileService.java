@@ -34,7 +34,7 @@ public class ProfileService {
         String curriculumId = text(detail, "curriculumId");
         if (student && curriculumId != null) {
             DocumentSnapshot curriculum = await(db.collection("curricula").document(curriculumId).get());
-            curriculumName = text(curriculum, "name");
+            curriculumName = DisplayLanguage.field(curriculum, "name", "nameEn");
             curriculumStatus = text(curriculum, "status");
             Object raw = curriculum.get("requiredCredits");
             if (raw instanceof Number n && n.doubleValue() == n.intValue() && n.intValue() > 0) {
@@ -44,7 +44,7 @@ public class ProfileService {
         Integer completedCredits = student ? results.get(user).summary().completedCredits() : null;
         return new ProfileResponse(user.uid(), user.fullName(), user.email(), user.role(),
                 text(detail, "studentCode"), text(detail, "cohortClassCode"), text(detail, "programCode"),
-                text(detail, "department"), text(detail, "position"), curriculumName,
+                DisplayLanguage.field(detail, "department", "departmentEn"), DisplayLanguage.field(detail, "position", "positionEn"), curriculumName,
                 curriculumStatus, requiredCredits, completedCredits, settings(account));
     }
 

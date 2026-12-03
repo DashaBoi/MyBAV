@@ -48,7 +48,7 @@ public class TeachingLeaveService {
   Request request=r.exists()?new Request(r.getId(),s(r,"status"),privateInfo?s(r,"reasonCode"):"",privateInfo?s(r,"reasonDetail"):"",
     privateInfo?s(r,"suggestedMakeupDate"):"",privateInfo?n(r,"suggestedMakeupShift"):0,iso(r,"createdAt"),iso(r,"scheduledAt"),slot(makeup)):null;
   boolean canReport="lecturer".equals(u.role())&&"scheduled".equals(s(original,"status"))&&!r.exists()&&future(s(original,"lessonDate"),n(original,"shift"),Instant.now());
-  return new Detail(original.getId(),s(section,"sectionCode"),s(course,"name"),s(teacher,"fullName"),"en".equals(s(account,"preferredLanguage"))?"en":"vi",slot(original),request,canReport,
+  return new Detail(original.getId(),s(section,"sectionCode"),DisplayLanguage.field(course,"name","nameEn"),s(teacher,"fullName"),"en".equals(s(account,"preferredLanguage"))?"en":"vi",slot(original),request,canReport,
     "admin".equals(u.role())&&r.exists()&&"pending_schedule".equals(s(r,"status")));
  }
  public Page pending(UserResponse u){
@@ -139,7 +139,7 @@ public class TeachingLeaveService {
   for(String language:List.of("vi","en")){
    var selected=people.stream().filter(p->language.equals("en".equals(s(p,"preferredLanguage"))?"en":"vi")).toList();if(selected.isEmpty())continue;
    var notification=ref("notifications",event+"_"+language);String title=language.equals("en")?titleEn:titleVi;String summary=language.equals("en")?en:vi;
-   Map<String,Object> content=new HashMap<>();content.put("title",title);content.put("summary",summary);content.put("content","<p>"+escape(summary)+"</p>");content.put("attachments",List.of());content.put("type",type);content.put("source","system");content.put("createdBy",null);content.put("targetType","lesson");content.put("targetId",lessonId);content.put("createdAt",now);tx.create(notification,content);
+   Map<String,Object> content=new HashMap<>();content.put("titleVi",titleVi);content.put("titleEn",titleEn);content.put("summaryVi",vi);content.put("summaryEn",en);content.put("contentVi","<p>"+escape(vi)+"</p>");content.put("contentEn","<p>"+escape(en)+"</p>");content.put("title",title);content.put("summary",summary);content.put("content","<p>"+escape(summary)+"</p>");content.put("attachments",List.of());content.put("type",type);content.put("source","system");content.put("createdBy",null);content.put("targetType","lesson");content.put("targetId",lessonId);content.put("createdAt",now);tx.create(notification,content);
    for(var person:selected){var row=new HashMap<String,Object>();row.put("notificationId",notification.getId());row.put("userId",person.getId());row.put("readAt",null);row.put("createdAt",now);row.put("category",category);tx.create(ref("user_notifications",notification.getId()+"_"+hash(person.getId())),row);}
   }
  }

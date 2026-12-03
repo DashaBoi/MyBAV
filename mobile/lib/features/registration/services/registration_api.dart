@@ -1,3 +1,4 @@
+import 'package:mybav/core/localization/app_language.dart';
 import 'dart:convert';
 
 import 'package:firebase_auth/firebase_auth.dart' show FirebaseAuth;
@@ -37,12 +38,13 @@ class RegistrationApi {
     try {
       final user = FirebaseAuth.instance.currentUser;
       if (user == null || user.uid != ownerUid)
-        throw const RegistrationFailure('ACCESS_DENIED');
+        throw RegistrationFailure('ACCESS_DENIED');
       final token = await user.getIdToken();
-      if (token == null) throw const RegistrationFailure('ACCESS_DENIED');
+      if (token == null) throw RegistrationFailure('ACCESS_DENIED');
       var uri = Uri.parse('${ApiConfig.baseUrl}/api/registration');
       if (term != null) uri = uri.replace(queryParameters: {'termId': term});
       final headers = {
+        'Accept-Language': AppLanguage.code,
         'Authorization': 'Bearer $token',
         'Accept': 'application/json',
         'Content-Type': 'application/json; charset=UTF-8',
@@ -53,7 +55,7 @@ class RegistrationApi {
                   : http.post(uri, headers: headers, body: jsonEncode(body)))
               .timeout(const Duration(seconds: 60));
       if (FirebaseAuth.instance.currentUser?.uid != ownerUid)
-        throw const RegistrationFailure('ACCESS_DENIED');
+        throw RegistrationFailure('ACCESS_DENIED');
       final data = Map<String, dynamic>.from(
         jsonDecode(utf8.decode(response.bodyBytes)) as Map,
       );
@@ -63,7 +65,7 @@ class RegistrationApi {
     } on RegistrationFailure {
       rethrow;
     } catch (_) {
-      throw const RegistrationFailure('SYSTEM_ERROR');
+      throw RegistrationFailure('SYSTEM_ERROR');
     }
   }
 }

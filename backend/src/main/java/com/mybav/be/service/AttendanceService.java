@@ -91,7 +91,7 @@ public class AttendanceService {
             var section=cache.computeIfAbsent("class_sections/"+s(l,"sectionId"), k->repo.await(db.document(k).get()));
             var course=cache.computeIfAbsent("courses/"+s(section,"courseId"), k->repo.await(db.document(k).get()));
             var teacher=cache.computeIfAbsent("users/"+s(l,"lecturerId"), k->repo.await(db.document(k).get()));
-            list.add(new Lesson(l.getId(),s(section,"sectionCode"),s(course,"name"),s(teacher,"fullName"),
+            list.add(new Lesson(l.getId(),s(section,"sectionCode"),DisplayLanguage.field(course,"name","nameEn"),s(teacher,"fullName"),
                 date,shift(l),s(l,"room"),"online".equals(s(l,"deliveryMode")),
                 "cancelled".equals(s(l,"status")),inWindow(l,Instant.now())));
         }
@@ -231,7 +231,7 @@ public class AttendanceService {
         for(var r:repo.await(db.collection("attendance_records").whereEqualTo("lessonId",lessonId).get()).getDocuments()) {
             total++; if(Set.of("present","late").contains(s(r,"status"))) checked++;
         }
-        return new com.mybav.be.dto.AttendanceDisplayDto.Display(s(course,"name"),s(course,"courseCode"),
+        return new com.mybav.be.dto.AttendanceDisplayDto.Display(DisplayLanguage.field(course,"name","nameEn"),s(course,"courseCode"),
             s(section,"sectionCode"),s(l,"lessonDate"),shift(l),
             "online".equals(s(l,"deliveryMode"))?"Học online":s(l,"room"),code(lessonId,nonce),
             "mybav://attendance?sessionId="+lessonId+"&token="+request.token(),iso(session.getTimestamp("openedAt")),checked,total);

@@ -7,10 +7,7 @@ import '../widgets/auth_widgets.dart';
 class ResetPasswordPage extends StatefulWidget {
   final String code;
 
-  const ResetPasswordPage({
-    super.key,
-    required this.code,
-  });
+  const ResetPasswordPage({super.key, required this.code});
 
   @override
   State<ResetPasswordPage> createState() => _ResetPasswordPageState();
@@ -66,7 +63,8 @@ class _ResetPasswordPageState extends State<ResetPasswordPage> {
 
     final password = _password.text;
 
-    final strongEnough = password.length >= 8 &&
+    final strongEnough =
+        password.length >= 8 &&
         RegExp(r'[a-zA-Z]').hasMatch(password) &&
         RegExp(r'[0-9]').hasMatch(password);
 
@@ -86,10 +84,7 @@ class _ResetPasswordPageState extends State<ResetPasswordPage> {
     setState(() => _loading = true);
 
     try {
-      await _service.resetPassword(
-        code: widget.code,
-        password: password,
-      );
+      await _service.resetPassword(code: widget.code, password: password);
 
       if (!mounted) return;
 
@@ -120,10 +115,10 @@ class _ResetPasswordPageState extends State<ResetPasswordPage> {
       icon: hidden
           ? const AuthIcon('eye_off')
           : const Icon(
-        Icons.visibility_outlined,
-        size: 22,
-        color: AppTheme.navy,
-      ),
+              Icons.visibility_outlined,
+              size: 22,
+              color: AppTheme.navy,
+            ),
     );
   }
 
@@ -156,32 +151,28 @@ class _ResetPasswordPageState extends State<ResetPasswordPage> {
                   color: AppTheme.yellow,
                   shape: BoxShape.circle,
                 ),
-                child: const Center(
-                  child: AuthIcon('success', size: 36),
-                ),
+                child: const Center(child: AuthIcon('success', size: 36)),
               ),
             ),
           ),
           const SizedBox(height: 25),
           const AuthHeading(
             title: 'Đổi mật khẩu thành công',
-            subtitle: 'Bạn có thể dùng mật khẩu mới để '
+            subtitle:
+                'Bạn có thể dùng mật khẩu mới để '
                 'đăng nhập vào ứng dụng.',
           ),
         ],
       );
     }
 
-    final hasValidationError =
-        _passwordError != null || _confirmError != null;
+    final hasValidationError = _passwordError != null || _confirmError != null;
 
     return AuthPage(
       buttonLabel: 'Đổi mật khẩu',
       loading: _checking || _loading,
       onPressed: _validCode ? _submit : null,
-      bottom: AuthBackLink(
-        onPressed: _loading ? null : _backToLogin,
-      ),
+      bottom: AuthBackLink(onPressed: _loading ? null : _backToLogin),
       children: [
         const SizedBox(height: 87),
         const AuthHeading(

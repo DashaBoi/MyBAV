@@ -1,3 +1,4 @@
+import 'package:mybav/core/localization/localized_value.dart';
 import '../../schedule/models/calendar_models.dart';
 
 class AdminTerm {
@@ -31,7 +32,7 @@ class AdminSection {
       code = j['sectionCode'],
       courseCode = j['courseCode'],
       courseName = j['courseName'],
-      courseNameEn = j['courseNameEn'],
+      courseNameEn = translatedValue(j, 'courseName'),
       lecturerId = j['lecturerId'],
       lecturerName = j['lecturerName'],
       status = j['status'],

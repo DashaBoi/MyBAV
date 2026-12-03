@@ -213,7 +213,7 @@ public class ScheduleService {
                     required(section, "sectionCode"),
                     courseId,
                     required(course, "courseCode"),
-                    required(course, "name"),
+                    DisplayLanguage.field(course, "name", "nameEn"),
                     lecturerId,
                     required(lecturer, "fullName"),
                     room,

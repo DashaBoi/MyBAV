@@ -1,3 +1,4 @@
+import 'package:mybav/core/localization/app_language.dart';
 import 'dart:convert';
 import 'package:firebase_auth/firebase_auth.dart' show FirebaseAuth;
 import 'package:http/http.dart' as http;
@@ -61,13 +62,14 @@ class AdminApi {
   }) async {
     final user = FirebaseAuth.instance.currentUser;
     if (user == null || user.uid != ownerUid)
-      throw const AdminException('SESSION_EXPIRED');
+      throw AdminException('SESSION_EXPIRED');
     final token = await user.getIdToken();
-    if (token == null) throw const AdminException('SESSION_EXPIRED');
+    if (token == null) throw AdminException('SESSION_EXPIRED');
     final uri = Uri.parse(
       '${ApiConfig.baseUrl}/api/admin/mobile$path',
     ).replace(queryParameters: query);
     final headers = {
+      'Accept-Language': AppLanguage.code,
       'Authorization': 'Bearer $token',
       'Accept': 'application/json',
       'Content-Type': 'application/json; charset=UTF-8',
@@ -78,14 +80,14 @@ class AdminApi {
                 : http.post(uri, headers: headers, body: jsonEncode(body)))
             .timeout(const Duration(seconds: 45));
     if (FirebaseAuth.instance.currentUser?.uid != ownerUid)
-      throw const AdminException('SESSION_EXPIRED');
+      throw AdminException('SESSION_EXPIRED');
     Map<String, dynamic> data;
     try {
       data = Map<String, dynamic>.from(
         jsonDecode(utf8.decode(response.bodyBytes)) as Map,
       );
     } catch (_) {
-      throw const AdminException('SYSTEM_ERROR');
+      throw AdminException('SYSTEM_ERROR');
     }
     if (response.statusCode != 200)
       throw AdminException(data['code'] as String? ?? 'SYSTEM_ERROR');

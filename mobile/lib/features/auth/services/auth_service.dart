@@ -1,7 +1,8 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:firebase_auth/firebase_auth.dart' show FirebaseAuth, FirebaseAuthException;
+import 'package:firebase_auth/firebase_auth.dart'
+    show FirebaseAuth, FirebaseAuthException;
 import 'package:http/http.dart' as http;
 
 import '../../../core/config/api_config.dart';
@@ -34,24 +35,23 @@ class AuthService {
       final token = await user.getIdToken();
 
       if (token == null || token.isEmpty) {
-        throw const AuthServiceException(
-          'Không lấy được thông tin xác thực.',
-        );
+        throw const AuthServiceException('Không lấy được thông tin xác thực.');
       }
 
-      final response = await http.get(
-        Uri.parse('${ApiConfig.baseUrl}/api/me'),
-        headers: {
-          'Authorization': 'Bearer $token',
-          'Accept': 'application/json',
-        },
-      ).timeout(ApiConfig.timeout);
+      final response = await http
+          .get(
+            Uri.parse('${ApiConfig.baseUrl}/api/me'),
+            headers: {
+              'Accept-Language': 'vi',
+              'Authorization': 'Bearer $token',
+              'Accept': 'application/json',
+            },
+          )
+          .timeout(ApiConfig.timeout);
 
       switch (response.statusCode) {
         case 200:
-          final decoded = jsonDecode(
-            utf8.decode(response.bodyBytes),
-          );
+          final decoded = jsonDecode(utf8.decode(response.bodyBytes));
 
           if (decoded is! Map<String, dynamic>) {
             throw const FormatException();
@@ -75,13 +75,13 @@ class AuthService {
         case 403:
           throw const AuthServiceException(
             'Tài khoản chưa có hồ sơ hoặc đã bị khóa. '
-                'Vui lòng liên hệ quản trị viên.',
+            'Vui lòng liên hệ quản trị viên.',
           );
 
         default:
           throw AuthServiceException(
             'Backend đang gặp lỗi (${response.statusCode}). '
-                'Vui lòng thử lại.',
+            'Vui lòng thử lại.',
           );
       }
     } on AuthException catch (e) {
@@ -93,7 +93,7 @@ class AuthService {
     } on http.ClientException {
       throw const AuthServiceException(
         'Hiện tại hệ thống đang có lỗi. '
-            'Vui lòng đăng nhập vào thời gian khác.',
+        'Vui lòng đăng nhập vào thời gian khác.',
       );
     } on FormatException {
       throw const AuthServiceException(
@@ -110,9 +110,7 @@ class AuthService {
     try {
       await _auth.setLanguageCode('vi');
 
-      await _auth.sendPasswordResetEmail(
-        email: email.trim(),
-      );
+      await _auth.sendPasswordResetEmail(email: email.trim());
     } on AuthException catch (e) {
       // Không xác nhận công khai email có tồn tại hay không.
       if (e.code == 'user-not-found') return;
@@ -140,10 +138,7 @@ class AuthService {
     required String password,
   }) async {
     try {
-      await _auth.confirmPasswordReset(
-        code: code,
-        newPassword: password,
-      );
+      await _auth.confirmPasswordReset(code: code, newPassword: password);
     } on AuthException catch (e) {
       throw AuthServiceException(_resetErrorMessage(e.code));
     }
@@ -173,6 +168,7 @@ class AuthService {
         return 'Không thực hiện được yêu cầu. Vui lòng thử lại.';
     }
   }
+
   String _firebaseErrorMessage(String code) {
     switch (code) {
       case 'invalid-email':
@@ -209,4 +205,3 @@ class AuthServiceException implements Exception {
   @override
   String toString() => message;
 }
-

@@ -1,3 +1,5 @@
+import 'package:mybav/core/localization/localized_value.dart';
+
 class StudySummary {
   final double? gpa4, gpa10;
   final String classification, curriculumName;
@@ -36,7 +38,7 @@ class StudyCourse {
   StudyCourse(Map<String, dynamic> j)
     : courseId = j['courseId'] as String,
       name = j['name'] as String,
-      nameEn = j['nameEn'] as String? ?? j['name'] as String,
+      nameEn = translatedValue(j, 'name'),
       termId = j['termId'] as String,
       status = j['status'] as String,
       letterGrade = j['letterGrade'] as String?,

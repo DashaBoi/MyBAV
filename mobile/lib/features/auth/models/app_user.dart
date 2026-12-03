@@ -28,11 +28,6 @@ class AppUser {
       );
     }
 
-    return AppUser(
-      uid: uid,
-      fullName: fullName,
-      email: email,
-      role: role,
-    );
+    return AppUser(uid: uid, fullName: fullName, email: email, role: role);
   }
 }

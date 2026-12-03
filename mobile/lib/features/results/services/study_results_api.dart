@@ -1,3 +1,4 @@
+import 'package:mybav/core/localization/app_language.dart';
 import 'dart:convert';
 
 import 'package:firebase_auth/firebase_auth.dart' show FirebaseAuth;
@@ -19,6 +20,7 @@ class StudyResultsApi {
         .get(
           Uri.parse('${ApiConfig.baseUrl}/api/study-results'),
           headers: {
+            'Accept-Language': AppLanguage.code,
             'Authorization': 'Bearer $token',
             'Accept': 'application/json',
           },

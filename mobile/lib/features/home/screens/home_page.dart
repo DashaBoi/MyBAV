@@ -1,9 +1,11 @@
+import 'package:mybav/core/localization/app_language.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'dart:async';
 
 import 'package:mybav/app/app_theme.dart';
 import 'package:mybav/features/admin/screens/admin_shell.dart';
+import 'package:mybav/features/swap/screens/swap_page.dart';
 import 'package:mybav/shared/widgets/main_bottom_navigation.dart';
 import 'package:mybav/features/auth/models/app_user.dart';
 import 'package:mybav/features/home/widgets/home_header.dart';
@@ -47,23 +49,33 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
   }
 
   String get _notice {
-    if (_isAdmin) return '2 yêu cầu đang chờ xử lý';
+    if (_isAdmin)
+      return AppLanguage.tr(
+        '2 yêu cầu đang chờ xử lý',
+        '2 requests awaiting action',
+      );
 
     if (_isLecturer) {
-      return 'Đổi phòng 261IS26A01 · Ca 3';
+      return AppLanguage.tr(
+        'Đổi phòng 261IS26A01 · Ca 3',
+        'Room change 261IS26A01 · Period 3',
+      );
     }
 
-    return '[Khẩn] Hủy buổi học · Thứ Sáu, Ca 3';
+    return AppLanguage.tr(
+      '[Khẩn] Hủy buổi học · Thứ Sáu, Ca 3',
+      '[Urgent] Lesson cancelled · Friday, Period 3',
+    );
   }
 
   String get _roleLabel {
     switch (widget.profile.role) {
       case 'admin':
-        return 'Quản trị viên';
+        return AppLanguage.tr('Quản trị viên', 'Administrator');
       case 'lecturer':
         return 'Giảng viên';
       default:
-        return 'Sinh viên';
+        return AppLanguage.tr('Sinh viên', 'Student');
     }
   }
 
@@ -110,7 +122,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
                     onPressed: () {
                       Navigator.of(sheetContext).pop(true);
                     },
-                    child: const Text('Đăng xuất'),
+                    child: Text(AppLanguage.tr('Đăng xuất', 'Sign out')),
                   ),
                 ),
               ],
@@ -132,7 +144,14 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
       if (!mounted) return;
 
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Chưa thể đăng xuất. Vui lòng thử lại.')),
+        SnackBar(
+          content: Text(
+            AppLanguage.tr(
+              'Chưa thể đăng xuất. Vui lòng thử lại.',
+              'Could not sign out. Please try again.',
+            ),
+          ),
+        ),
       );
     } finally {
       if (mounted) {
@@ -165,7 +184,15 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
       ),
       child: Scaffold(
         backgroundColor: const Color(0xFFF4F5FB),
-        body: _selectedIndex == 1
+        body: _selectedIndex == 5
+            ? SwapPage(
+                ownerUid: widget.profile.uid,
+                onBack: () {
+                  setState(() => _selectedIndex = 4);
+                  _notifications.refresh();
+                },
+              )
+            : _selectedIndex == 1
             ? CalendarPage(profile: widget.profile)
             : _selectedIndex == 2
             ? AttendancePage(
@@ -181,6 +208,10 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
             ? ProfilePage(
                 key: ValueKey(widget.profile.uid),
                 profile: widget.profile,
+                onSwap: () {
+                  FocusManager.instance.primaryFocus?.unfocus();
+                  setState(() => _selectedIndex = 5);
+                },
                 onLogout: () async {
                   final callback = widget.onLogout;
                   if (callback != null) {
@@ -225,7 +256,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
               color: const Color(0xFFF4F5FB),
               child: MainBottomNavigation(
                 role: widget.profile.role,
-                selectedIndex: _selectedIndex,
+                selectedIndex: _selectedIndex == 5 ? 4 : _selectedIndex,
                 onHome: () {
                   setState(() => _selectedIndex = 0);
                   _loadSchedule();
@@ -261,10 +292,28 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
   }
 
   Widget _buildAdminContent() {
-    const notices = [
-      (title: 'Xin nghỉ · 261IS26A01', subtitle: 'Trần Hoàng Anh · 10:00'),
-      (title: 'Xin nghỉ · 261IS24A01', subtitle: 'Nguyễn Thu Hà · 08:45'),
-      (title: 'Đã gửi thông báo đổi phòng', subtitle: '261IS26A01 · 08:20'),
+    final notices = [
+      (
+        title: AppLanguage.tr(
+          'Xin nghỉ · 261IS26A01',
+          'Absence report · 261IS26A01',
+        ),
+        subtitle: 'Trần Hoàng Anh · 10:00',
+      ),
+      (
+        title: AppLanguage.tr(
+          'Xin nghỉ · 261IS24A01',
+          'Absence report · 261IS24A01',
+        ),
+        subtitle: 'Nguyễn Thu Hà · 08:45',
+      ),
+      (
+        title: AppLanguage.tr(
+          'Đã gửi thông báo đổi phòng',
+          'Room change notification sent',
+        ),
+        subtitle: '261IS26A01 · 08:20',
+      ),
     ];
 
     return Container(
@@ -278,7 +327,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Thông báo mới',
+            AppLanguage.tr('Thông báo mới', 'New notifications'),
             style: AppTheme.text(
               16,
               color: AppTheme.navy,
@@ -333,7 +382,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
         borderRadius: BorderRadius.circular(16),
       ),
       child: Text(
-        'Chưa có dữ liệu.',
+        AppLanguage.tr('Chưa có dữ liệu.', 'No data yet.'),
         textAlign: TextAlign.center,
         style: AppTheme.text(14, color: AppTheme.muted),
       ),
@@ -374,7 +423,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
     _loadSchedule();
 
     // Chỉ tải lại khi sang ngày mới, không gọi API mỗi phút.
-    _dayTimer = Timer.periodic(const Duration(minutes: 1), (_) {
+    _dayTimer = Timer.periodic(Duration(minutes: 1), (_) {
       if (WidgetsBinding.instance.lifecycleState != AppLifecycleState.resumed) {
         return;
       }
@@ -434,7 +483,12 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
         _loadingSchedule = false;
       });
     } catch (error) {
-      debugPrint('Không tải được lịch: $error');
+      debugPrint(
+        AppLanguage.tr(
+          'Không tải được lịch: $error',
+          'Could not load the schedule: $error',
+        ),
+      );
 
       if (!mounted || requestNumber != _requestNumber) {
         return;
@@ -442,7 +496,10 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
 
       setState(() {
         _loadingSchedule = false;
-        _scheduleError = 'Hiện tại hệ thống có lỗi. Vui lòng thử lại sau.';
+        _scheduleError = AppLanguage.tr(
+          'Hiện tại hệ thống có lỗi. Vui lòng thử lại sau.',
+          'Something went wrong. Please try again later.',
+        );
       });
     }
   }
@@ -451,14 +508,14 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
     final rawShifts = data['shifts'];
 
     if (rawShifts is! List || rawShifts.length != 4) {
-      throw const FormatException('Invalid schedule response.');
+      throw FormatException('Invalid schedule response.');
     }
 
     final shifts = <Map<String, dynamic>>[];
 
     for (final value in rawShifts) {
       if (value is! Map<String, dynamic>) {
-        throw const FormatException('Invalid shift.');
+        throw FormatException('Invalid shift.');
       }
 
       shifts.add(value);
@@ -466,7 +523,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
 
     shifts.sort((a, b) => (a['shift'] as int).compareTo(b['shift'] as int));
 
-    const lecturerTimes = [
+    final lecturerTimes = [
       '07:30–09:30',
       '09:45–11:45',
       '13:00–15:00',
@@ -480,16 +537,18 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
       final shift = shiftData['shift'];
 
       if (shift != index + 1) {
-        throw const FormatException('Missing or duplicate shift.');
+        throw FormatException('Missing or duplicate shift.');
       }
 
       final lessons = shiftData['lessons'];
 
       if (lessons is! List) {
-        throw const FormatException('Invalid lessons.');
+        throw FormatException('Invalid lessons.');
       }
 
-      final label = _isLecturer ? lecturerTimes[index] : 'Ca $shift';
+      final label = _isLecturer
+          ? lecturerTimes[index]
+          : AppLanguage.tr('Ca $shift', 'Period $shift');
 
       if (lessons.isEmpty) {
         result.add(ScheduleSlot(label: label));
@@ -499,7 +558,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
       // Giữ tất cả buổi học nếu một ca có nhiều bản ghi.
       for (final value in lessons) {
         if (value is! Map<String, dynamic>) {
-          throw const FormatException('Invalid lesson.');
+          throw FormatException('Invalid lesson.');
         }
 
         final sectionCode = _requiredText(value['sectionCode']);
@@ -512,7 +571,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
         final mode = _requiredText(value['deliveryMode']);
 
         final room = mode == 'online'
-            ? 'Học online'
+            ? AppLanguage.tr('Học online', 'Online')
             : _requiredText(value['room']);
 
         final title = _isLecturer ? sectionCode : courseName;
@@ -524,7 +583,9 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
         result.add(
           ScheduleSlot(
             label: label,
-            title: status == 'cancelled' ? '[Đã hủy] $title' : title,
+            title: status == 'cancelled'
+                ? AppLanguage.tr('[Đã hủy] $title', '[Cancelled] $title')
+                : title,
             subtitle: subtitle,
           ),
         );
@@ -536,7 +597,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
 
   String _requiredText(Object? value) {
     if (value is! String || value.trim().isEmpty) {
-      throw const FormatException('Missing schedule field.');
+      throw FormatException('Missing schedule field.');
     }
 
     return value;
@@ -544,7 +605,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
 
   Widget _buildLiveSchedule() {
     if (_loadingSchedule && _liveSlots.isEmpty) {
-      return const Padding(
+      return Padding(
         padding: EdgeInsets.symmetric(vertical: 40),
         child: Center(child: CircularProgressIndicator(color: AppTheme.navy)),
       );
@@ -569,7 +630,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
             TextButton(
               onPressed: _loadSchedule,
               child: Text(
-                'Thử lại',
+                AppLanguage.tr('Thử lại', 'Retry'),
                 style: AppTheme.text(
                   14,
                   color: AppTheme.navy,
@@ -592,7 +653,12 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
           const SizedBox(height: 8),
         ],
         TodayScheduleCard(
-          title: _isLecturer ? 'Lịch giảng dạy hôm nay' : 'Lịch học hôm nay',
+          title: _isLecturer
+              ? AppLanguage.tr(
+                  'Lịch giảng dạy hôm nay',
+                  'Today’s teaching schedule',
+                )
+              : AppLanguage.tr('Lịch học hôm nay', 'Today’s timetable'),
           labelWidth: _isLecturer ? 78 : 28,
           slots: _liveSlots,
         ),
