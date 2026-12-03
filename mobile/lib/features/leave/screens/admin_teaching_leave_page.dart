@@ -61,9 +61,12 @@ class _AdminTeachingLeavePageState extends State<AdminTeachingLeavePage> {
             child: Row(
               children: [
                 Expanded(
-                  child: Text(
-                    tr('Báo nghỉ giảng dạy', 'Teaching absence reports'),
-                    style: AppTheme.text(16, weight: FontWeight.w700),
+                  child: Padding(
+                    padding: const EdgeInsets.only(left: 25),
+                    child: Text(
+                      tr('Báo nghỉ giảng dạy', 'Teaching absence reports'),
+                      style: AppTheme.text(16, weight: FontWeight.w700),
+                    ),
                   ),
                 ),
                 IconButton(
