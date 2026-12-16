@@ -7,13 +7,13 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 public class HealthController {
 
-    @GetMapping("/api/health")
-    public Map<String, String> health() {
-        return Map.of("status", "ok","application", "MyBAV");
-    }
+  @GetMapping("/api/health")
+  public Map < String, String > health() {
+    return Map.of("status", "ok", "application", "MyBAV");
+  }
 
-    @GetMapping("/api/test/route")
-    public Map<String, String> testRoute() {
-        return Map.of("status", "route-ok");
-    }    
+  @GetMapping("/api/test/route")
+  public Map < String, String > testRoute() {
+    return Map.of("status", "route-ok");
+  }
 }

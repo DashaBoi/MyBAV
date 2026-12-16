@@ -10,22 +10,22 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 public class MeController {
 
-    private final AuthService authService;
+  private final AuthService authService;
 
-    public MeController(AuthService authService) {
-        this.authService = authService;
-    }
+  public MeController(AuthService authService) {
+    this.authService = authService;
+  }
 
-    @GetMapping(
-            value = "/api/me",
-            produces = "application/json"
-    )
-    public UserResponse me(
-            @RequestHeader(
-                    value = "Authorization",
-                    required = false
-            ) String authorization
-    ) {
-        return authService.getCurrentUser(authorization);
-    }
+  @GetMapping(
+    value = "/api/me",
+    produces = "application/json"
+  )
+  public UserResponse me(
+    @RequestHeader(
+      value = "Authorization",
+      required = false
+    ) String authorization
+  ) {
+    return authService.getCurrentUser(authorization);
+  }
 }
