@@ -7,8 +7,16 @@ import org.slf4j.*;
 @EnableScheduling
 @Profile("!registration-config & !seed-registration-demo")
 public class RegistrationMaintenance {
- private static final Logger LOG=LoggerFactory.getLogger(RegistrationMaintenance.class);
- private final RegistrationAllocationService allocation;
- public RegistrationMaintenance(RegistrationAllocationService allocation){this.allocation=allocation;}
- @Scheduled(fixedDelay=60000,initialDelay=60000) public void expire(){try{allocation.sweep();}catch(Exception e){LOG.error("Trial feedback/allocation maintenance failed; next run will resume",e);}}
+  private static final Logger LOG = LoggerFactory.getLogger(RegistrationMaintenance.class);
+  private final RegistrationAllocationService allocation;
+  public RegistrationMaintenance(RegistrationAllocationService allocation) {
+    this.allocation = allocation;
+  }
+  @Scheduled(fixedDelay = 60000, initialDelay = 60000) public void expire() {
+    try {
+      allocation.sweep();
+    } catch (Exception e) {
+      LOG.error("Trial feedback/allocation maintenance failed; next run will resume", e);
+    }
+  }
 }
