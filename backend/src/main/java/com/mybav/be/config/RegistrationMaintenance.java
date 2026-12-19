@@ -12,7 +12,7 @@ public class RegistrationMaintenance {
   public RegistrationMaintenance(RegistrationAllocationService allocation) {
     this.allocation = allocation;
   }
-  @Scheduled(fixedDelay = 60000, initialDelay = 60000) public void expire() {
+  @Scheduled(fixedDelay = 3600000, initialDelay = 60000) public void expire() {
     try {
       allocation.sweep();
     } catch (Exception e) {

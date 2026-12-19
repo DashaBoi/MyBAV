@@ -11,7 +11,7 @@ public class SwapMaintenance {
   public SwapMaintenance(SwapService service) {
     this.service = service;
   }
-  @Scheduled(fixedDelay = 60000, initialDelay = 30000) public void expire() {
+  @Scheduled(fixedDelay = 3600000, initialDelay = 30000) public void expire() {
     try {
       service.expireDue();
     } catch (Exception e) {

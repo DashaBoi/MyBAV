@@ -33,6 +33,13 @@ class _CalendarFilterSheetState extends State<CalendarFilterSheet> {
     _semester = _selection.isEmptyTerm
         ? _selection.emptySemester!
         : _term!.semester;
+
+    if (!_selection.isEmptyTerm) {
+      final canonical = widget.options.selectionForSemester(_year, _semester);
+      if (canonical.termId != _selection.termId) {
+        _selection = canonical;
+      }
+    }
   }
 
   void _chooseSemester(String year, int semester) {
