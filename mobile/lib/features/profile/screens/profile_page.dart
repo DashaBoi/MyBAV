@@ -409,10 +409,6 @@ class _ProfilePageState extends State<ProfilePage> {
                     ),
                     style: AppTheme.text(13, color: AppTheme.muted),
                   ),
-                  TextButton(
-                    onPressed: _load,
-                    child: Text(tr('Thử lại', 'Retry')),
-                  ),
                 ],
                 ClipRRect(
                   borderRadius: BorderRadius.circular(14),
@@ -533,14 +529,6 @@ class _ProfilePageState extends State<ProfilePage> {
                     : subtitle,
                 style: AppTheme.text(10, color: AppTheme.muted),
               ),
-              if (!hasProgress && !_loading)
-                Text(
-                  tr(
-                    'Chưa có dữ liệu tín chỉ tích lũy.',
-                    'Earned credit data is not available yet.',
-                  ),
-                  style: AppTheme.text(10, color: AppTheme.muted),
-                ),
             ],
           ),
         ),
