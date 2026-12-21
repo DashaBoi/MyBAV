@@ -20,6 +20,7 @@ class _CalendarFilterSheetState extends State<CalendarFilterSheet> {
   late CalendarSelection _selection;
   late String _year;
   late int _semester;
+  int _emptyRound = 1;
   CalendarTerm? get _term =>
       _selection.isEmptyTerm ? null : widget.options.term(_selection);
   CalendarRound? get _round =>
@@ -33,19 +34,15 @@ class _CalendarFilterSheetState extends State<CalendarFilterSheet> {
     _semester = _selection.isEmptyTerm
         ? _selection.emptySemester!
         : _term!.semester;
-
-    if (!_selection.isEmptyTerm) {
-      final canonical = widget.options.selectionForSemester(_year, _semester);
-      if (canonical.termId != _selection.termId) {
-        _selection = canonical;
-      }
-    }
   }
+
+
 
   void _chooseSemester(String year, int semester) {
     setState(() {
       _year = year;
       _semester = semester;
+      _emptyRound = 1;
       _selection = widget.options.selectionForSemester(year, semester);
     });
   }
@@ -299,15 +296,27 @@ class _CalendarFilterSheetState extends State<CalendarFilterSheet> {
                                     ],
                                   )
                                 else
-                                  Text(
-                                    AppLanguage.tr(
-                                      'Chưa có lịch.',
-                                      'No schedule yet.',
-                                    ),
-                                    style: AppTheme.text(
-                                      12,
-                                      color: AppTheme.muted,
-                                    ),
+                                  Wrap(
+                                    spacing: 8,
+                                    runSpacing: 8,
+                                    children: [
+                                      for (final r in _semester == 3
+                                          ? const [1]
+                                          : const [1, 2])
+                                        SizedBox(
+                                          width: 70,
+                                          child: _choice(
+                                            AppLanguage.tr(
+                                              'Đợt $r',
+                                              'Round $r',
+                                            ),
+                                            _emptyRound == r,
+                                                () => setState(
+                                                  () => _emptyRound = r,
+                                            ),
+                                          ),
+                                        ),
+                                    ],
                                   ),
                               ],
                             ),

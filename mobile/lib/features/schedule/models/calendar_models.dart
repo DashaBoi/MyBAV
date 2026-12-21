@@ -138,8 +138,9 @@ class CalendarOptions {
       if (t.id != selection.termId) continue;
       for (final r in t.rounds) {
         if (r.number == selection.round &&
-            r.weeks.any((w) => dateKey(w.start) == selection.startDate))
+            r.weeks.any((w) => dateKey(w.start) == selection.startDate)) {
           return true;
+        }
       }
     }
     return false;
@@ -168,8 +169,11 @@ class CalendarOptions {
   }
 
   CalendarSelection initialSelection() {
+    final regularTerms = terms.where((t) => !t.year.startsWith('D')).toList();
+    final pool = regularTerms.isNotEmpty ? regularTerms : terms;
+
     final candidates = <({CalendarTerm term, CalendarRound round})>[
-      for (final t in terms)
+      for (final t in pool)
         for (final r in t.rounds) (term: t, round: r),
     ];
     if (candidates.isEmpty) throw FormatException('No available term');
@@ -182,7 +186,7 @@ class CalendarOptions {
     candidates.sort((a, b) => distance(a.round).compareTo(distance(b.round)));
     final selected = candidates.first;
     final week = selected.round.weeks.firstWhere(
-      (w) => w.contains(today),
+          (w) => w.contains(today),
       orElse: () => today.isBefore(selected.round.start)
           ? selected.round.weeks.first
           : selected.round.weeks.last,

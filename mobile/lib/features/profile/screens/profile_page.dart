@@ -358,7 +358,7 @@ class _ProfilePageState extends State<ProfilePage> {
                             : detail?.department ??
                                   tr(
                                     widget.profile.role == 'admin'
-                                        ? 'Quản trị viên'
+                                        ? 'Quản trị hệ thống'
                                         : 'Giảng viên',
                                     widget.profile.role == 'admin'
                                         ? 'Administrator'
