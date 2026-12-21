@@ -69,7 +69,7 @@ class _LoginPageState extends State<LoginPage> {
       if (!matchesRole) {
         await _service.signOut();
         throw const AuthServiceException(
-          'Tài khoản không thuộc vai trò đã chọn.',
+          'Email hoặc mật khẩu không đúngAdmin',
         );
       }
 

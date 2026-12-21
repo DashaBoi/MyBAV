@@ -71,7 +71,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
   String get _roleLabel {
     switch (widget.profile.role) {
       case 'admin':
-        return AppLanguage.tr('Quản trị viên', 'Administrator');
+        return AppLanguage.tr('Quản trị hệ thống', 'Administrator');
       case 'lecturer':
         return 'Giảng viên';
       default:

@@ -241,9 +241,20 @@ class _AdminClassesPageState extends State<AdminClassesPage> {
       ..sort((a, b) => b.compareTo(a));
     final selectedYear =
         currentTerm?.year ?? (years.isEmpty ? '' : years.first);
-    final yearTerms =
-        c.terms.where((term) => term.year == selectedYear).toList()
-          ..sort((a, b) => a.semester.compareTo(b.semester));
+    final rawYearTerms = c.terms
+        .where((term) => term.year == selectedYear)
+        .toList()
+      ..sort((a, b) => a.semester.compareTo(b.semester));
+
+    final yearTermMap = <int, AdminTerm>{};
+    for (final term in rawYearTerms) {
+      final existing = yearTermMap[term.semester];
+      if (existing == null || term.id == c.termId) {
+        yearTermMap[term.semester] = term;
+      }
+    }
+    final yearTerms = yearTermMap.values.toList()
+      ..sort((a, b) => a.semester.compareTo(b.semester));
     final rounds = <int>{for (final s in c.sections) ...s.rounds}.toList()
       ..sort();
     final query = adminSearchKey(_search.text.trim());
