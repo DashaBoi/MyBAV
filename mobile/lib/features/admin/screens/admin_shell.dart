@@ -15,6 +15,7 @@ import '../services/admin_api.dart';
 import 'admin_ui.dart';
 import 'admin_classes_page.dart';
 import 'admin_schedule_sheet.dart';
+import 'admin_statistics_screen.dart';
 
 /// Complete admin-only scaffold. Student and lecturer HomePage stay unchanged.
 class AdminShell extends StatefulWidget {
@@ -255,8 +256,11 @@ class _AdminShellState extends State<AdminShell> with WidgetsBindingObserver {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 profileAction(
-                  tr('Danh sách lớp học phần', 'Browse classes'),
-                  () => _select(1),
+                  tr('Danh sách lớp học phần',
+                      'Browse classes'
+                  ),
+                  _openRequests,
+                  outlined: true,
                 ),
                 const SizedBox(height: 8),
                 profileAction(
@@ -277,6 +281,17 @@ class _AdminShellState extends State<AdminShell> with WidgetsBindingObserver {
                     () => showAdminSchedule(context, api: _api, catalog: c),
                     outlined: true,
                   ),
+                const SizedBox(height: 8),
+                profileAction(
+                  tr('Thống kê', 'Semester statistics'),
+                      () => Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => const AdminStatisticsScreen(),
+                    ),
+                  ),
+                  outlined: true,
+                ),
                 const SizedBox(height: 20),
                 Text(
                   tr('Lịch học hôm nay', 'Today’s lessons'),

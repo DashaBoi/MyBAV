@@ -345,7 +345,8 @@ class _StudyResultsPageState extends State<StudyResultsPage> {
                     children: [
                       Expanded(
                         child: Text(
-                          '${part['code']} · ${widget.language == 'en' ? part['nameEn'] ?? part['name'] : part['name']}',
+                          '${widget.language == 'en' ? part['nameEn'] ?? part['name'] : part['name']}'
+                              '${part['weight'] != null ? ' (${((part['weight'] as num) * 100).round()}%)' : ''}',
                           style: AppTheme.text(12, color: AppTheme.navy),
                         ),
                       ),

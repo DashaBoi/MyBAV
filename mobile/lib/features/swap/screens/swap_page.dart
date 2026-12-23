@@ -522,7 +522,7 @@ class _SwapPageState extends State<SwapPage> with WidgetsBindingObserver {
                     else if (post.status == 'open' || post.status == 'expired')
                       swapButton(
                         tr(
-                          'Hủy bài và các đề nghị',
+                          'Hủy bài đăng',
                           'Cancel post and proposals',
                         ),
                         () async {
